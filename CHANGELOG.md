@@ -13,6 +13,8 @@ maps — plain ASCII plus `— – → … × ' "` — or they render as empty b
   longer spends half of each retry on the wrong kind of Bluetooth address,
   and no longer keeps losing its turn while it is also looking for a machine
   that is switched off.
+- **The scale wakes Tondo.** Switching the scale on while the screen is
+  asleep now connects it and wakes the screen; before, it waited for a touch.
 
 ## v1.5.0
 

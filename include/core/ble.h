@@ -58,6 +58,12 @@ class ICentral {
   // connect in the gap before the scan grabs the radio. Cross-thread safe.
   virtual void hold_connects(bool on) { if (on) cancel_connect(); }
 
+  // Background mode: while on, connect attempts listen for the peer at a LOW
+  // duty cycle, so a link can keep looking for a device that is usually away
+  // (a scale that is switched off) without taking the shared radio's airtime
+  // from WiFi all day. Takes effect from the next attempt. Default: no-op.
+  virtual void set_low_duty(bool /*on*/) {}
+
   // Characteristic operations on the current connection. All return false when
   // disconnected or when the UUID wasn't discovered.
   virtual bool has_characteristic(const char* uuid) = 0;

@@ -767,11 +767,27 @@ void loop() {
   // join. The Micra link is released the moment a token is submitted, since
   // the portal closes on that connect. Only NEW attempts are suppressed; an
   // established Micra/scale link stays connected.
+  //
+  // EXCEPT the scale on the P4 boards: it keeps looking under the idle screen
+  // (in the transport's low-duty mode), so a scale switched on while Tondo
+  // sleeps connects — and its arrival wakes the screen (App::link_sounds_poll).
+  // Parking it there meant a scale stayed unconnected until someone touched
+  // the glass. The P4's radio is the C6 over SDIO, so a pending connect holds
+  // none of the host's internal RAM (the S3 concern above), and the 25% listen
+  // duty leaves WiFi most of the airtime. Only a FAILED-connect log line per
+  // run is written (ScaleLink::connect_fails_), so the churn stays out of the
+  // log. The S3 boards keep parking it.
   {
-    static bool micra_prev = false, scale_prev = false;
+#if CONFIG_IDF_TARGET_ESP32P4
+    constexpr bool kScaleSeeksWhileIdle = true;
+#else
+    constexpr bool kScaleSeeksWhileIdle = false;
+#endif
+    static bool micra_prev = false, scale_prev = false, scale_bg_prev = false;
     const bool saver = g_app.screensaver_active();
     const bool portal = g_token_setup.active();
-    const bool park_scale = saver || portal;
+    const bool park_scale = portal || (saver && !kScaleSeeksWhileIdle);
+    const bool scale_bg = saver && kScaleSeeksWhileIdle;
     const bool park_micra = saver || (portal && !g_token_setup.token_submitted());
     if (park_micra != micra_prev) {
       micra_prev = park_micra;
@@ -780,6 +796,10 @@ void loop() {
     if (park_scale != scale_prev) {
       scale_prev = park_scale;
       g_scale.pause_connects(park_scale);
+    }
+    if (scale_bg != scale_bg_prev) {
+      scale_bg_prev = scale_bg;
+      g_scale.set_background(scale_bg);
     }
   }
 

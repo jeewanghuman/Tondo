@@ -237,6 +237,23 @@ learns the state); battery low with its toast; BackflushDone on the
 kBackflushDone transition; CleanLockEnding at 3, 2, 1. Costs: note tables
 in flash, three LVGL rows on the Sound page; no buffers, tasks or timers.
 
+## Scale connect speed (2026-12-04)
+
+- CONNECT SLOT (nimble_central.cpp): the NimBLE host runs ONE pending GAP
+  connect at a time (a second ble_gap_connect = instant BLE_HS_EALREADY), so
+  an unreachable Micra used to starve the scale for 10-25 s. Each attempt now
+  waits for a host-wide slot and the last owner yields to a waiter: the two
+  links alternate one attempt each. cancel_connect only sends the HOST-WIDE
+  ble_gap_conn_cancel while this central owns the slot.
+- The working address type is learned per MAC (RAM); later attempts try only
+  it (scale cycle 5 s + 3 s backoff instead of 5 + 5 + 3).
+- IDLE SCREEN: on P4 boards the scale is NOT parked under the saver (the
+  Micra still is; S3 boards park both — internal RAM). It seeks in
+  `ICentral::set_low_duty` mode (initiator scan 15 ms / 60 ms = 25%, for WiFi
+  coex), and App::link_sounds_poll wakes the screen on the scale's connect
+  edge. ScaleLink logs only the first failed connect of a run.
+  Not yet run on hardware (owner to verify: Log page "BLE: ... connects as").
+
 ## Phone page: tondo.local (2026-11-02)
 
 The web server (web_ui.cpp, its own task on the P4) serves a 4-tab React

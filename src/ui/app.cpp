@@ -2203,6 +2203,16 @@ void App::link_sounds_poll() {
     const bool up = scale_->snapshot().connected;
     if (scale_link_known_ && up != scale_link_was_)
       play_cue(up ? core::Cue::ScaleConnected : core::Cue::ScaleDisconnected);
+    // A scale arriving means someone is at the machine: wake the screen (the
+    // device keeps looking for the scale under the idle screen, so switching
+    // the scale on is a way to wake Tondo). Same wake as the ready alert —
+    // reset the inactivity clock, then let the idle poll take the saver down
+    // now rather than on its next tick. Only the edge: the first look at
+    // boot just learns the state.
+    if (scale_link_known_ && up && !scale_link_was_) {
+      lv_display_trigger_activity(nullptr);
+      screensaver_tick();
+    }
     scale_link_was_ = up;
     scale_link_known_ = true;
   }

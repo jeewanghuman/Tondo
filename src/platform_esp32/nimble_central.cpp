@@ -35,6 +35,14 @@ int g_slot_waiters = 0;
 constexpr uint32_t kSlotMaxWaitMs = 12000;
 constexpr uint32_t kSlotPollMs = 50;
 
+// Initiator scan timing while connecting, in 0.625 ms units. Normal: NimBLE's
+// own default, listening continuously (10 ms window every 10 ms). Low duty
+// (ICentral::set_low_duty): a 15 ms window every 60 ms = 25% — still catches
+// a ~100 ms advertiser within a second or so, while the C6's coexistence
+// scheduler keeps three quarters of the airtime for WiFi.
+constexpr uint16_t kScanItvl = 16, kScanWindow = 16;
+constexpr uint16_t kLowDutyScanItvl = 96, kLowDutyScanWindow = 24;
+
 }  // namespace
 
 namespace platform {
@@ -105,6 +113,13 @@ bool NimbleCentral::attempt(const std::string& mac, uint8_t type) {
   // for another full timeout and starving the scan it just yielded to.
   if (hold_.load() || cancelled_.load()) return false;
   if (!acquire_slot()) return false;
+  // Connection parameters stay NimBLE's defaults; only the listening duty
+  // while the attempt is pending changes.
+  const bool low = low_duty_.load();
+  client_->setConnectionParams(
+      BLE_GAP_INITIAL_CONN_ITVL_MIN, BLE_GAP_INITIAL_CONN_ITVL_MAX,
+      BLE_GAP_INITIAL_CONN_LATENCY, BLE_GAP_INITIAL_SUPERVISION_TIMEOUT,
+      low ? kLowDutyScanItvl : kScanItvl, low ? kLowDutyScanWindow : kScanWindow);
   const bool ok = client_->connect(NimBLEAddress(mac, type));
   release_slot();
   return ok;

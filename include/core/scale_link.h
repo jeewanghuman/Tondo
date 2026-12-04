@@ -59,6 +59,11 @@ class ScaleLink : public IScale, public IScaleSink {
   // Radio arbitration with a peer link sharing the BLE host (see MicraLink's
   // twin methods): a link about to scan pauses its peer's connect attempts.
   void pause_connects(bool on);
+
+  // Idle-screen mode: keep looking for the scale, but at a low listening duty
+  // (see ICentral::set_low_duty) — the device calls this while the idle
+  // screen is up so a scale switched on then still connects.
+  void set_background(bool on) { ble_.set_low_duty(on); }
   void set_scan_peer_pauser(std::function<void(bool)> p) { peer_pause_ = std::move(p); }
 
   // core::IScaleSink — called from the transport's notify callback (BLE
@@ -108,6 +113,10 @@ class ScaleLink : public IScale, public IScaleSink {
   uint32_t pending_since_ms_[kMaxScaleSettings] = {0, 0, 0, 0};  // last tap
   uint32_t next_setting_write_ms_ = 0;  // write spacing (kSettingWriteGapMs)
   std::vector<ScanResult> scan_results_;
+  // Consecutive connect failures (loop thread only). Only the first of a run
+  // is logged: with the scale off the loop retries every ~8 s all day, and a
+  // line per try would flush everything useful out of the log ring.
+  int connect_fails_ = 0;
 
   std::atomic<bool> connect_enabled_{true};  // scales auto-connect when saved
   std::atomic<bool> reconnect_requested_{false};

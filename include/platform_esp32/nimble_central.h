@@ -27,6 +27,7 @@ class NimbleCentral : public core::ble::ICentral {
   bool connected() override;
   void cancel_connect() override;
   void hold_connects(bool on) override;
+  void set_low_duty(bool on) override { low_duty_.store(on); }
 
   bool has_characteristic(const char* uuid) override;
   bool read(const char* uuid, std::string& out) override;
@@ -49,6 +50,7 @@ class NimbleCentral : public core::ble::ICentral {
   // address-type attempts), not just the current GAP attempt. Cleared at the
   // start of each connect() call.
   std::atomic<bool> cancelled_{false};
+  std::atomic<bool> low_duty_{false};  // see ICentral::set_low_duty
   // The address type that last connected to known_mac_ (-1 = not learned).
   // RAM only: the first connect after a boot tries both types. Touched only
   // by the owning link's thread, inside connect().

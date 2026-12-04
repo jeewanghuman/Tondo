@@ -270,9 +270,13 @@ bool ScaleLink::do_connect(const std::string& address) {
   // saved-MAC reconnect after reboot then succeeds on the first try (was ~30 s: a
   // PUBLIC-first attempt timed out fully before falling back to RANDOM).
   if (!ble_.connect(address, /*prefer_random=*/true, kConnectTimeoutMs)) {
-    logf("ScaleLink: connect failed\n");
+    if (connect_fails_++ == 0)
+      logf("ScaleLink: connect failed (off or out of range?); retrying quietly\n");
     return false;
   }
+  if (connect_fails_ > 1)
+    logf("ScaleLink: reached after %d failed attempts\n", connect_fails_);
+  connect_fails_ = 0;
 
   const char* notify_uuid = drv->select_notify(ble_);
   if (notify_uuid == nullptr) {
