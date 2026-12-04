@@ -33,9 +33,12 @@ class ICentral {
   virtual std::vector<core::ScanResult> scan(uint32_t ms) = 0;
 
   // Connect to `mac` and discover its services (blocking). The address type
-  // isn't persisted anywhere, so implementations try both; `prefer_random`
-  // hints which to try first (scales usually advertise a random address).
-  // `timeout_ms` caps EACH attempt (0 = the stack's default).
+  // isn't persisted anywhere, so implementations try both until one has
+  // connected, then only that one for this MAC; `prefer_random` hints which
+  // to try first (scales usually advertise a random address). `timeout_ms`
+  // caps EACH attempt (0 = the stack's default). Where the stack runs one
+  // pending connect at a time (NimBLE), an attempt waits its turn behind a
+  // peer link's rather than failing at once.
   virtual bool connect(const std::string& mac, bool prefer_random,
                        uint32_t timeout_ms) = 0;
   virtual void disconnect() = 0;
@@ -54,6 +57,12 @@ class ICentral {
   // its other-address-type attempt, or the owning task could start a fresh
   // connect in the gap before the scan grabs the radio. Cross-thread safe.
   virtual void hold_connects(bool on) { if (on) cancel_connect(); }
+
+  // Background mode: while on, connect attempts listen for the peer at a LOW
+  // duty cycle, so a link can keep looking for a device that is usually away
+  // (a scale that is switched off) without taking the shared radio's airtime
+  // from WiFi all day. Takes effect from the next attempt. Default: no-op.
+  virtual void set_low_duty(bool /*on*/) {}
 
   // Characteristic operations on the current connection. All return false when
   // disconnected or when the UUID wasn't discovered.

@@ -509,6 +509,7 @@ class App {
   // them silent), `scale_pct` of it for the small ticks.
   void play_cue(core::Cue cue, int scale_pct = 100);
   void link_sounds_poll();             // refresh: scale/machine link edges
+                                       // (cues; a scale arriving wakes the screen)
   // Phone page (core::RemoteBridge). remote_poll runs from refresh(): apply
   // every posted command, then publish. remote_feed runs per loop from
   // pump_scale_chart: the running shot's samples. remote_apply never starts

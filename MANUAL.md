@@ -428,7 +428,9 @@ needs the paddle harness, since that's what drives it.
 
 - ① **Saved scale row** — **Connect / Disconnect** and **Forget** (no token
   needed for scales). This is where the scale's link is switched on and off —
-  for instance to let it sleep and save its battery.
+  for instance to let it sleep and save its battery. While it's on, Tondo
+  connects whenever the scale is switched on, even under the idle screen (which
+  the scale's arrival then wakes).
 - ② **Scan** — searches for supported scales (Bookoo Themis, Acaia Umbra /
   Lunar / Prochef / Pyxis, Varia Aku — Pyxis and Aku untested). Wake the scale
   first — most sleep their Bluetooth quickly. Found scales list below; tap one
@@ -555,7 +557,8 @@ scrolling.
   level. 10 % is the dimmest the panel shows; no setting turns it off.
 - ② **Screen timeout** *(Off / 1 / 5 / 15 / 30 min, default 30 min)* — after
   this idle time the idle screen starts (see the next row); any touch wakes the
-  screen. A shot in progress never counts as idle, so the idle screen won't
+  screen, and so does switching on the saved scale — Tondo keeps looking for
+  it while the screen sleeps, and wakes when it connects. A shot in progress never counts as idle, so the idle screen won't
   cover a live shot no matter how short the timeout — the countdown restarts
   when the shot ends.
 - ③ **Idle screen** *(Lion / Dim / Off / Clock, default Lion; shown while
