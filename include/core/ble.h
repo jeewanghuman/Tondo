@@ -33,9 +33,12 @@ class ICentral {
   virtual std::vector<core::ScanResult> scan(uint32_t ms) = 0;
 
   // Connect to `mac` and discover its services (blocking). The address type
-  // isn't persisted anywhere, so implementations try both; `prefer_random`
-  // hints which to try first (scales usually advertise a random address).
-  // `timeout_ms` caps EACH attempt (0 = the stack's default).
+  // isn't persisted anywhere, so implementations try both until one has
+  // connected, then only that one for this MAC; `prefer_random` hints which
+  // to try first (scales usually advertise a random address). `timeout_ms`
+  // caps EACH attempt (0 = the stack's default). Where the stack runs one
+  // pending connect at a time (NimBLE), an attempt waits its turn behind a
+  // peer link's rather than failing at once.
   virtual bool connect(const std::string& mac, bool prefer_random,
                        uint32_t timeout_ms) = 0;
   virtual void disconnect() = 0;

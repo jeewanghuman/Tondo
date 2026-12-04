@@ -7,6 +7,13 @@ for someone reading the diff. These notes are also shown ON THE DEVICE, whose
 fonts are ASCII-only: stick to characters `sanitize_notes()` (src/ui/app.cpp)
 maps — plain ASCII plus `— – → … × ' "` — or they render as empty boxes.
 
+## Unreleased
+
+- **Faster scale connect.** A scale you switch on connects sooner: Tondo no
+  longer spends half of each retry on the wrong kind of Bluetooth address,
+  and no longer keeps losing its turn while it is also looking for a machine
+  that is switched off.
+
 ## v1.5.0
 
 - **More sounds.** Tondo can now sound the start, the last few grams and the

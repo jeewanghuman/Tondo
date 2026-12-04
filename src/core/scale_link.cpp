@@ -6,8 +6,9 @@ namespace {
 
 constexpr uint32_t kReconnectBackoffMs = 3000;
 // Connect timeout per address-type attempt. We connect by MAC and don't persist
-// the address type, so the transport tries both — a wrong-type attempt at the
-// stack's 30 s default would stall the fallback, so cap it low.
+// the address type, so until one has worked the transport tries both — a
+// wrong-type attempt at the stack's 30 s default would stall the fallback, so
+// cap it low. (Once learned, every later attempt is the right type.)
 constexpr uint32_t kConnectTimeoutMs = 5000;
 // After a setting write, ignore readback that still echoes the OLD value for
 // this long: the scale keeps reporting it for a frame or two (Bookoo) up to a
