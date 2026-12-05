@@ -280,8 +280,9 @@ The speaker pocket is sized for a rectangular speaker 30 × 20 × 9 mm; set
 3. Plug all three into the board. Slide the board into the shell from behind,
    its cables passing down through the slot in the fitting, then press the
    cover in and fit its 4 screws.
-4. Set the fitting on the collar and drive the 2 screws up through the collar
-   into it.
+4. Set the fitting on the collar: the two round bosses on the collar's top
+   drop into sockets under the fitting, which square the gauge up. Then drive
+   the 2 screws up through the collar into it.
 5. Stand it on the machine's top, toward the back; the magnets hold it, and the
    machine's top closes the speaker pocket and the channels. If the magnets
    don't hold on your machine, fit 10 mm rubber feet in the same pockets.

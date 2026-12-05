@@ -18,8 +18,9 @@
 //   COVER - the domed back: a plug held by 4 radial M2.5 screws through the
 //           can, with vents round the crown and the name on it.
 //           Print it dome-up.
-//   STEM  - base, stem and the fitting's collar in one piece. Two M3 screws
-//           come up through the collar into the flat under the can. The
+//   STEM  - base, stem and the fitting's collar in one piece. Two bosses on
+//           the collar drop into sockets in the flat under the can, which
+//           locates the head; two M3 screws come up through them. The
 //           speaker pushes up into a pocket in the base; the machine's top
 //           closes it, and the channels underneath. Print it standing up.
 //
@@ -77,6 +78,9 @@ m25_clear = 2.9;  // M2.5 clearance in the can wall
 m25_pilot = 2.3;  // M2.5 pilot in the cover's rim
 m3_clear  = 3.4;
 m3_pilot  = 2.5;
+key_d     = 7.0;  // locating key: a boss round each collar screw...
+key_h     = 1.2;  //   ...standing this proud of the collar
+key_fit   = 0.4;  //   diametral clearance in its socket in the fitting
 magnet_d  = 10.3;
 magnet_h  = 3.2;
 
@@ -142,10 +146,13 @@ module shell() {
       cylinder(d = m25_clear, h = r_bezel + 1);
       translate([0, 0, r_can - 0.8]) cylinder(d = 5.2, h = 3);
     }
-    // the stem's two M3s thread up into the fitting
+    // the stem's two M3s thread up into the fitting, each pilot at the
+    // bottom of a socket that takes the collar's locating boss
     for (sx = [-1, 1])
-      translate([sx * fit_screw_x, -r_flat - 0.01, fit_zc]) rotate([-90, 0, 0])
+      translate([sx * fit_screw_x, -r_flat - 0.01, fit_zc]) rotate([-90, 0, 0]) {
         cylinder(d = m3_pilot, h = 7.5, $fn = 24);
+        cylinder(d = key_d + key_fit, h = key_h + 0.2, $fn = 48);
+      }
   }
 }
 
@@ -258,14 +265,23 @@ module stem_path(d, ext = 0) {
 // down; a stadium block that tapers onto the stem
 module collar_local() {
   difference() {
-    hull() {
-      translate([0, 0, -collar_h]) linear_extrude(collar_h)
-        hull() for (sx = [-1, 1]) translate([sx * (fit_w / 2 - 12), 0]) circle(r = 12, $fn = 48);
-      translate([0, 0, -collar_h - collar_tap]) cylinder(d = stem_od, h = 0.01, $fn = 64);
+    union() {
+      hull() {
+        translate([0, 0, -collar_h]) linear_extrude(collar_h)
+          hull() for (sx = [-1, 1]) translate([sx * (fit_w / 2 - 12), 0]) circle(r = 12, $fn = 48);
+        translate([0, 0, -collar_h - collar_tap]) cylinder(d = stem_od, h = 0.01, $fn = 64);
+      }
+      // the locating key: a boss round each screw, chamfered to lead in, that
+      // drops into its socket in the fitting -- the head finds its place
+      // (square, centred, not twisted) before the screws go in
+      for (sx = [-1, 1]) translate([sx * fit_screw_x, 0, -0.01]) {
+        cylinder(d = key_d, h = key_h - 0.4 + 0.01, $fn = 48);
+        translate([0, 0, key_h - 0.4]) cylinder(d1 = key_d, d2 = key_d - 0.8, h = 0.4, $fn = 48);
+      }
     }
     // the M3s come up from below; their heads sit in seats 5 mm under the flat
     for (sx = [-1, 1]) translate([sx * fit_screw_x, 0, 0]) {
-      translate([0, 0, -6]) cylinder(d = m3_clear, h = 7, $fn = 24);
+      translate([0, 0, -6]) cylinder(d = m3_clear, h = 7 + key_h, $fn = 24);
       translate([0, 0, -40]) cylinder(d = 6.4, h = 35, $fn = 32);
     }
   }

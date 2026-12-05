@@ -576,7 +576,8 @@ top toward the back. Three parts:
 - `shell` (bezel-down print): 96-flute bezel, can, and a flat "fitting" under
   the can (a prism along the case axis, so it prints with no overhang) with
   a 20 mm slot into the stem, open to the back edge so the board slides in
-  with its cables plugged, and 2 x M3 pilots. Glass on a 2.5 mm lip.
+  with its cables plugged, and 2 x M3 pilots, each at the bottom of a 7.4 mm
+  socket 1.4 deep (the locating key). Glass on a 2.5 mm lip.
 - `cover` (dome-up print, inside face on the bed -- so NO pocket on the
   inside face; `back_room` adds depth instead): plug held by 4 radial M2.5,
   an ellipsoid dome with 24 radial vents and the name debossed on the crown.
@@ -587,7 +588,9 @@ top toward the back. Three parts:
   elsewhere -- 2D unions, so it renders in ~50 s), a stem (24 OD, 17 bore =
   a USB-C plug's diagonal) rising straight then bending back `tilt` = 20 deg
   into a stadium collar (45 deg taper); 2 x M3x12 up through the collar into
-  the fitting. Channels underneath: speaker -> bore, bore -> an arched exit
+  the fitting, through two 7 mm bosses (1.2 high, chamfered) on the collar's
+  top that drop into the fitting's sockets and locate the head (`key_*`;
+  ~5.6 mm of thread left in the shell). Channels underneath: speaker -> bore, bore -> an arched exit
   at the back. Every cable runs inside the stem.
 Placement: `head_h` (the fitting's flat above the machine) solves the stem's
 first straight run; an assert fires if it goes negative. Top of the bezel
