@@ -13,7 +13,7 @@ README's [Hardware](../README.md#supported-hardware) section.
 | **Display** | 3.4" round IPS, 800×800, MIPI‑DSI, behind 115 mm round glass. Capacitive touch (GT9271). Dimmable backlight. |
 | **Processor** | ESP32‑P4 with 32 MB flash and 32 MB PSRAM. |
 | **Radio** | Wi‑Fi 6 and Bluetooth LE through an on‑board ESP32‑C6. Tondo keeps the C6's firmware matched to its own, so the first boot after flashing may restart once while it brings the C6 up to date. |
-| **Audio** | ES8311 codec and a speaker amplifier — the warm‑up chime and button clicks. The speaker in the box (8 Ω, 2 W) plugs into a 2‑pin PH2.0 header; the [rear‑top mount](../README.md#3d-prints) has a bay for it. |
+| **Audio** | ES8311 codec and a speaker amplifier — the warm‑up chime and button clicks. The speaker in the box (8 Ω, 2 W) plugs into a 2‑pin PH2.0 header; the [case's base](../README.md#3d-prints) has a pocket for it. |
 | **Storage** | microSD slot (use a FAT32 card) — shot history and settings backup. |
 | **Header** | 40‑pin, 2.54 mm, with each pin's GPIO number printed beside it. The paddle wiring uses three of its pins, side by side — see the [wiring guide](WIRING.md). |
 | **Power** | USB‑C. No battery circuit. |

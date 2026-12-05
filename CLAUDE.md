@@ -567,32 +567,38 @@ docs/HARDWARE.md, docs/WIRING.md) describe the 3.4C only (DOCS SYNC RULE).
 In platformio.ini / board_config.h the 3.4C is marked RELEASED; the other
 blocks' RELEASED markers are upstream's, left as-is for clean merges.
 
-Case: `hardware/3d-prints/esp32-p4-3.4c-shell.scad` (source of truth; the
-.3mf files are exports of it). Round cup + back cover held by 4 radial
-M2.5 screws; the cover carries Apollo 2's mount interface (2 x M4,
-75 mm apart, 3.7 mm pilots — measured from tondo-magnet-mount.3mf), so the
-existing magnet mount and stand fit unchanged. Waveshare publishes only the
-115 mm outline: `body_depth`, `usb_angle`, `usb_from_front` are UNVERIFIED
-guesses until the owner measures the board. Re-export after changing them:
-`openscad -D 'part="shell"' -o shell.stl ...` (and "cover", "gauge", "mount").
-The same file's `mount` part (2026-12-05, exported as
-esp32-p4-3.4c-top-mount.3mf) is the REAR-TOP mount: ONE smooth pedestal on
-the Micra's top, toward the back, held by 6 magnets. Built as the hull of a
-rounded base, two cradle "horns" (`cradle_a`) and a back plate behind the
-cover, minus the case's own cylinder (run forward so nothing covers the
-glass): the case nests in a cradle leaning back `tilt` = 20 deg, bolted from
-behind through the plate into the cover's M4 pair (M4x12, counterbored). The
-board's bundled 8 ohm 2 W speaker sits in a bay in the base's front (open
-UNDERNEATH -- the machine's top closes it) behind a grille. ALL cables are
-hidden (owner, 2026-12-05: the earlier sled + legs + exposed tube "looked
-terrible"): a round-topped channel inside the base, open underneath, runs from
-a chimney under the chin slot to an opening low on the back; the speaker lead
-reaches it through a notch (`lead_gap` 8.5 = a PH2.0 plug's diagonal) at the
-foot of the bay's back wall. Speaker size (`spk_*`, box 30x20x9 default) is UNVERIFIED
-— Waveshare's site gives no dimensions; the owner has the speaker. The .3mf
-exports are generated from the .scad (openscad 2021 + a mesh->3MF step);
-re-export after changing parameters. Renders: `xvfb-run -a openscad -o x.png`
-(docs/img/3d-top-mount.png is the assembly view).
+Case: `hardware/3d-prints/esp32-p4-3.4c-shell.scad` is the source of truth;
+the .3mf files are exports of it. Since 2026-12-05 it is the GAUGE design
+(owner asked for something "more interesting, unique and artistic", after
+a sled-and-legs mount and then a plain pedestal): the display dressed as an
+espresso machine's pressure gauge on a curved stem, standing on the Micra's
+top toward the back. Three parts:
+- `shell` (bezel-down print): 96-flute bezel, can, and a flat "fitting" under
+  the can (a prism along the case axis, so it prints with no overhang) with
+  a 20 mm slot into the stem, open to the back edge so the board slides in
+  with its cables plugged, and 2 x M3 pilots. Glass on a 2.5 mm lip.
+- `cover` (dome-up print, inside face on the bed -- so NO pocket on the
+  inside face; `back_room` adds depth instead): plug held by 4 radial M2.5,
+  an ellipsoid dome with 24 radial vents and the name debossed on the crown.
+  No M4 pair any more: Apollo 2's stand and magnet mount no longer fit.
+- `stem` (upright print, no supports): flanged base with 6 magnet pockets, a
+  speaker pocket open UNDERNEATH (the machine's top closes it) under a
+  "shower screen" of 1.5 mm holes (through over the speaker, 1 mm dimples
+  elsewhere -- 2D unions, so it renders in ~50 s), a stem (24 OD, 17 bore =
+  a USB-C plug's diagonal) rising straight then bending back `tilt` = 20 deg
+  into a stadium collar (45 deg taper); 2 x M3x12 up through the collar into
+  the fitting. Channels underneath: speaker -> bore, bore -> an arched exit
+  at the back. Every cable runs inside the stem.
+Placement: `head_h` (the fitting's flat above the machine) solves the stem's
+first straight run; an assert fires if it goes negative. Top of the bezel
+176 mm above the machine at the defaults -- cupboard clearance is the
+owner's call. UNVERIFIED (Waveshare publishes only the 115 mm outline and
+nothing on the speaker): `body_depth`, `usb_from_front` (the USB-C port must
+face DOWN into the stem), and the speaker's `spk_*` (box 30x20x9 default).
+Re-export after changing them: `openscad -D 'part="shell"' -o shell.stl ...`
+(and "cover", "stem", "fit"), then a mesh->3MF step (shell.3mf holds shell +
+cover). Renders: `xvfb-run -a openscad -o x.png` (docs/img/3d-gauge.png and
+3d-gauge-back.png are the assembly views).
 
 ## Support matrix (READ BEFORE TOUCHING ANY BOARD LIST)
 
