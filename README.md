@@ -235,20 +235,37 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
 
 | File | What it is |
 |------|------------|
-| [`esp32-p4-3.4c-shell.scad`](hardware/3d-prints/esp32-p4-3.4c-shell.scad) | The round **case** for the 3.4C, as an editable [OpenSCAD](https://openscad.org/) model: a cup the board drops into from behind, and a back cover held by 4 screws. The cover has the same two mounting holes as Apollo 2's stand and magnet mount, so they fit it unchanged. |
+| [`esp32-p4-3.4c-shell.scad`](hardware/3d-prints/esp32-p4-3.4c-shell.scad) | The round **case** for the 3.4C, as an editable [OpenSCAD](https://openscad.org/) model: a cup the board drops into from behind, a back cover held by 4 screws, and the rear‑top mount below. The cover has the same two mounting holes as Apollo 2's stand and magnet mount, so they fit it unchanged. |
 | [`esp32-p4-3.4c-shell.3mf`](hardware/3d-prints/esp32-p4-3.4c-shell.3mf) | The case exported ready to print. |
 | [`esp32-p4-3.4c-fit-gauge.3mf`](hardware/3d-prints/esp32-p4-3.4c-fit-gauge.3mf) | A 4 mm slice of the case front — print it first (about 10 minutes) to check how the glass fits. |
+| [`esp32-p4-3.4c-top-mount.3mf`](hardware/3d-prints/esp32-p4-3.4c-top-mount.3mf) | **Rear‑top mount** with a **speaker bay** (the `mount` part of the `.scad`): a low sled that sits on the Micra's top, toward the back, held by magnets, with the case bolted to two legs and leaning back so the glass faces you. The speaker from the board's box slides into the sled's front and plays through a grille; the USB‑C cable, the paddle cable and the speaker lead run down a channel under the case and out the back of the machine. |
 | [`tondo-stand.3mf`](hardware/3d-prints/tondo-stand.3mf) | Counter‑top **stand** (designed for Apollo 2). |
 | [`tondo-magnet-mount.3mf`](hardware/3d-prints/tondo-magnet-mount.3mf) | Optional **magnet mount** (designed for Apollo 2) — attaches the display to the Micra's top corner instead of the counter. |
 | [`tondo-wiring-gasket.3mf`](hardware/3d-prints/tondo-wiring-gasket.3mf) | Optional **wiring gasket** (designed for Apollo 2) — spaces the Micra's cover so the wiring can run underneath it. |
 
 > [!NOTE]
 > **Measure before you print the case.** Waveshare publishes only the board's
-> 115 mm outline, so the case's depth and the position of the USB‑C opening are
-> estimates. They're the values marked `MEASURE` at the top of the `.scad` file:
-> check them against your board, print the fit gauge, adjust, and export
+> 115 mm outline, so the case's depth, the position of the USB‑C opening and the
+> speaker's size are estimates. They're the values marked `MEASURE` at the top
+> of the `.scad` file: check them against your board, print the fit gauge, adjust, and export
 > (`openscad -D 'part="shell"' -o shell.stl esp32-p4-3.4c-shell.scad`, and the
-> same with `"cover"`).
+> same with `"cover"` and `"mount"`).
+
+![The case on the rear-top mount, with the speaker grille in the sled's front](docs/img/3d-top-mount.png)
+
+The rear‑top mount's speaker bay is sized for a rectangular speaker 30 × 20 ×
+9 mm by default; measure yours and set `spk_w`, `spk_h` and `spk_depth` (or
+`spk_shape = "round"` and `spk_d` for a round one) before you export it. Slide
+the speaker in from the channel, face first against the grille, so its lead
+comes out under the case; the ribs in the bay hold it, and a dab of hot glue
+stops a loose one buzzing. Its lead plugs into the board through the case's
+chin, so if it doesn't reach the speaker header, add a PH2.0 extension. The
+mount leans the glass back 20° (`tilt`) and puts its bottom edge 32 mm above
+the machine (`plug_room`) — enough room for a straight USB‑C plug to drop into
+the channel. It assumes the USB‑C port is at the bottom of the case
+(`usb_angle = 270`). The Micra's top gets warm, so print the mount in PETG or
+ASA, not PLA. Keep it clear of anything you lift off the top, and if the magnets
+don't hold on your machine, fit 10 mm rubber feet in the same pockets.
 
 This [short video](https://youtube.com/shorts/Ea0IaJ7hjvQ) shows how the
 magnet mount and wiring gasket fit together on the machine (it shows upstream's
@@ -260,6 +277,8 @@ Fasteners:
   back cover.
 - **Stand or magnet mount**: 2 × **M4‑0.7×8 mm** screws into the back cover.
 - **Magnet mount**: 8 × **10 mm × 3 mm** neodymium disc magnets.
+- **Rear‑top mount**: 2 × **M4‑0.7×12 mm** screws through its legs into the
+  back cover, and 6 × **10 mm × 3 mm** neodymium disc magnets.
 
 ---
 

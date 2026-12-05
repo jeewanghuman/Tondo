@@ -574,7 +574,18 @@ M2.5 screws; the cover carries Apollo 2's mount interface (2 x M4,
 existing magnet mount and stand fit unchanged. Waveshare publishes only the
 115 mm outline: `body_depth`, `usb_angle`, `usb_from_front` are UNVERIFIED
 guesses until the owner measures the board. Re-export after changing them:
-`openscad -D 'part="shell"' -o shell.stl ...` (and "cover", "gauge").
+`openscad -D 'part="shell"' -o shell.stl ...` (and "cover", "gauge", "mount").
+The same file's `mount` part (2026-12-05, exported as
+esp32-p4-3.4c-top-mount.3mf) is the REAR-TOP mount: a magnet sled on the
+Micra's top, toward the back, with two legs bolted to the cover's M4 pair
+(M4x12) leaning the case back `tilt` = 20 deg, a forward-firing bay + grille
+for the board's bundled 8 ohm 2 W speaker (PH2.0 lead through the chin), and
+an open channel under the chin for the USB-C plug / paddle cable / speaker
+lead out the back. Speaker size (`spk_*`, box 30x20x9 default) is UNVERIFIED
+— Waveshare's site gives no dimensions; the owner has the speaker. The .3mf
+exports are generated from the .scad (openscad 2021 + a mesh->3MF step);
+re-export after changing parameters. Renders: `xvfb-run -a openscad -o x.png`
+(docs/img/3d-top-mount.png is the assembly view).
 
 ## Support matrix (READ BEFORE TOUCHING ANY BOARD LIST)
 
