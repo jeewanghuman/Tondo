@@ -238,7 +238,7 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
 | [`esp32-p4-3.4c-shell.scad`](hardware/3d-prints/esp32-p4-3.4c-shell.scad) | The round **case** for the 3.4C, as an editable [OpenSCAD](https://openscad.org/) model: a cup the board drops into from behind, a back cover held by 4 screws, and the rear‑top mount below. The cover has the same two mounting holes as Apollo 2's stand and magnet mount, so they fit it unchanged. |
 | [`esp32-p4-3.4c-shell.3mf`](hardware/3d-prints/esp32-p4-3.4c-shell.3mf) | The case exported ready to print. |
 | [`esp32-p4-3.4c-fit-gauge.3mf`](hardware/3d-prints/esp32-p4-3.4c-fit-gauge.3mf) | A 4 mm slice of the case front — print it first (about 10 minutes) to check how the glass fits. |
-| [`esp32-p4-3.4c-top-mount.3mf`](hardware/3d-prints/esp32-p4-3.4c-top-mount.3mf) | **Rear‑top mount** with a **speaker bay** (the `mount` part of the `.scad`): a low sled that sits on the Micra's top, toward the back, held by magnets, with the case bolted to two legs and leaning back so the glass faces you. The speaker from the board's box fits into the sled's front and plays through a grille, and its wire runs up a covered tube into the case. The USB‑C and paddle cables run down a channel under the case and out the back of the machine. |
+| [`esp32-p4-3.4c-top-mount.3mf`](hardware/3d-prints/esp32-p4-3.4c-top-mount.3mf) | **Rear‑top mount** with a **speaker bay** (the `mount` part of the `.scad`): one smooth pedestal that sits on the Micra's top, toward the back, held by magnets. The case sits in a curved cradle, leaning back so the glass faces you, and bolts to the pedestal from behind. The speaker from the board's box plays through a grille in the pedestal's front. Every cable — USB‑C, paddle and the speaker's wire — runs inside the pedestal and leaves through an opening low on the back. |
 | [`tondo-stand.3mf`](hardware/3d-prints/tondo-stand.3mf) | Counter‑top **stand** (designed for Apollo 2). |
 | [`tondo-magnet-mount.3mf`](hardware/3d-prints/tondo-magnet-mount.3mf) | Optional **magnet mount** (designed for Apollo 2) — attaches the display to the Micra's top corner instead of the counter. |
 | [`tondo-wiring-gasket.3mf`](hardware/3d-prints/tondo-wiring-gasket.3mf) | Optional **wiring gasket** (designed for Apollo 2) — spaces the Micra's cover so the wiring can run underneath it. |
@@ -251,20 +251,23 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
 > (`openscad -D 'part="shell"' -o shell.stl esp32-p4-3.4c-shell.scad`, and the
 > same with `"cover"` and `"mount"`).
 
-![The case on the rear-top mount, with the speaker grille in the sled's front](docs/img/3d-top-mount.png)
+![The case on the rear-top mount, seated in its cradle, with the speaker grille in the pedestal's front](docs/img/3d-top-mount.png)
 
 The rear‑top mount's speaker bay is sized for a rectangular speaker 30 × 20 ×
 9 mm by default; measure yours and set `spk_w`, `spk_h` and `spk_depth` (or
-`spk_shape = "round"` and `spk_d` for a round one) before you export it. To
-fit it, thread the plug on the speaker's wire up the covered tube from inside
-the bay — the tube runs from the back of the bay to the slot at the bottom of
-the case — then push the speaker up into the bay from underneath, face against
-the grille. The ribs in the bay hold it, and a dab of hot glue stops a loose one
-buzzing; once the mount is on the machine, the machine's top closes the bay.
-Plug the wire into the board through the slot. If it doesn't reach the speaker
-header, add a PH2.0 extension. The tube rises 12 mm to the right of the USB‑C
-plug as you face the screen (`tube_x`; use a negative value to move it to the
-left). The
+`spk_shape = "round"` and `spk_d` for a round one) before you export it.
+
+To put it together, turn the pedestal over. Push the speaker up into the bay
+behind the grille, face first; the ribs in the bay hold it, and a dab of hot
+glue stops a loose one buzzing. Pass its wire through the notch at the back of
+the bay into the channel, and up through the opening under the cradle into the
+case's bottom slot. Plug it, the USB‑C cable and the paddle cable into the
+board, lay the cables along the channel and out of the opening at the back,
+then sit the case in the cradle and bolt it on from behind. Once the pedestal
+is on the machine, the machine's top closes the bay and the channel. If the
+speaker's wire doesn't reach the board's speaker header, add a PH2.0 extension.
+
+The
 mount leans the glass back 20° (`tilt`) and puts its bottom edge 32 mm above
 the machine (`plug_room`) — enough room for a straight USB‑C plug to drop into
 the channel. It assumes the USB‑C port is at the bottom of the case
@@ -282,7 +285,7 @@ Fasteners:
   back cover.
 - **Stand or magnet mount**: 2 × **M4‑0.7×8 mm** screws into the back cover.
 - **Magnet mount**: 8 × **10 mm × 3 mm** neodymium disc magnets.
-- **Rear‑top mount**: 2 × **M4‑0.7×12 mm** screws through its legs into the
+- **Rear‑top mount**: 2 × **M4‑0.7×12 mm** screws from behind, through its back plate into the
   back cover, and 6 × **10 mm × 3 mm** neodymium disc magnets.
 
 ---
