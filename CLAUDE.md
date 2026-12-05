@@ -579,9 +579,13 @@ The same file's `mount` part (2026-12-05, exported as
 esp32-p4-3.4c-top-mount.3mf) is the REAR-TOP mount: a magnet sled on the
 Micra's top, toward the back, with two legs bolted to the cover's M4 pair
 (M4x12) leaning the case back `tilt` = 20 deg, a forward-firing bay + grille
-for the board's bundled 8 ohm 2 W speaker (PH2.0 lead through the chin), and
-an open channel under the chin for the USB-C plug / paddle cable / speaker
-lead out the back. Speaker size (`spk_*`, box 30x20x9 default) is UNVERIFIED
+for the board's bundled 8 ohm 2 W speaker, and an open channel under the chin
+for the USB-C plug / paddle cable out the back. The speaker lead has its own
+covered tube (8.5 mm bore = a PH2.0 plug's diagonal) from the bay's back wall,
+starting on the bed (~40 deg from vertical, no supports), up into the chin
+slot at `tube_x` beside the USB-C plug, cut 0.5 mm short of the case's curve.
+Because the tube closes the bay's back, the bay opens UNDERNEATH (the speaker
+pushes up into it; the machine's top closes it). Speaker size (`spk_*`, box 30x20x9 default) is UNVERIFIED
 — Waveshare's site gives no dimensions; the owner has the speaker. The .3mf
 exports are generated from the .scad (openscad 2021 + a mesh->3MF step);
 re-export after changing parameters. Renders: `xvfb-run -a openscad -o x.png`

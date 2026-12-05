@@ -20,10 +20,11 @@
 //   MOUNT - a low sled with magnets underneath. Two legs rise from its side
 //           rails and bolt to the cover's M4 holes (2 x M4x12). The speaker
 //           sits in a bay in the sled's front block and fires forward through
-//           a grille, toward whoever is at the machine. The sled is open down
-//           the middle and out the back: a trench under the chin takes the
-//           USB-C plug, the paddle cable and the speaker lead, and leads them
-//           out behind the machine.
+//           a grille, toward whoever is at the machine. Its lead runs up a
+//           covered tube from the back of the bay into the case's chin. The
+//           sled is open down the middle and out the back: a trench under the
+//           chin takes the USB-C plug and the paddle cable out behind the
+//           machine.
 //
 // The speaker plugs into the board's PH2.0 header through the chin. Its size
 // is a MEASURE value below: set it from the speaker in your box.
@@ -54,6 +55,11 @@ spk_h     = 20.0;     // MEASURE box: height of that face (it stands on this edg
 spk_d     = 40.0;     // MEASURE round: frame diameter
 spk_depth = 9.0;      // MEASURE: front of the speaker to its back (magnet included)
 spk_fit   = 0.6;      // clearance around the speaker in its bay
+tube_x    = 12;       // the lead tube's offset from the centre, left-right
+                      //   (+ = right as you face the screen; it rises beside
+                      //   the USB-C plug, inside the chin slot's +-17 mm)
+tube_bore = 8.5;      // passes a PH2.0 2-pin plug (6 x 4.5 mm, 7.5 corner to corner)
+tube_wall = 1.4;
 
 /* [Rear-top mount] */
 tilt      = 20;       // how far the glass leans back from vertical, degrees
@@ -189,7 +195,9 @@ bay_h  = spk_shape == "round" ? spk_d + spk_fit : spk_h + spk_fit;
 grille_t = 2.0;
 floor_t  = 2.0;
 sled_h   = floor_t + bay_h + 2.0;          // a 2 mm roof over the bay
-front_l  = max(grille_t + spk_depth + spk_fit + 2, 18);  // room for a magnet too
+bay_back = 2.0;                            // wall between the bay and the trench
+// the bay leaves 4 mm behind the speaker for its lead to turn into the tube
+front_l  = max(grille_t + spk_depth + spk_fit + 4 + bay_back, 18);  // and room for a magnet
 trench   = max(trench_w, bay_w + 4);
 
 // Where the USB-C plug leaves the chin, in case coordinates, and where the
@@ -247,13 +255,16 @@ module gussets() {
 }
 
 module speaker_bay() {
-  // open to the trench behind it: the speaker slides in from the back,
-  // its face against the grille wall, the lead straight up through the chin
-  if (spk_shape == "round")
+  // open underneath: the speaker pushes up into it from below (the lead
+  // tube closes the back), face against the grille wall, and the machine's
+  // top closes it once the mount is down
+  bay_l = front_l - bay_back - grille_t;
+  if (spk_shape == "round") {
     translate([0, grille_t, floor_t + bay_h / 2]) rotate([-90, 0, 0])
-      cylinder(d = bay_h, h = front_l, $fn = 96);
-  else
-    translate([-bay_w / 2, grille_t, floor_t]) cube([bay_w, front_l, bay_h]);
+      cylinder(d = bay_h, h = bay_l, $fn = 96);
+    translate([-bay_h / 2, grille_t, -1]) cube([bay_h, bay_l, floor_t + bay_h / 2 + 1]);
+  } else
+    translate([-bay_w / 2, grille_t, -1]) cube([bay_w, bay_l, floor_t + bay_h + 1]);
   // grille: horizontal slots across the speaker's face
   face_w = bay_w - 4;
   face_h = bay_h - 4;
@@ -271,12 +282,44 @@ module speaker_bay() {
 }
 
 module crush_ribs() {
-  // two soft ribs that pinch the speaker so it doesn't buzz; add a dab of
-  // hot glue or a strip of foam behind it if yours is loose
+  // two soft ribs that pinch the speaker so it doesn't buzz or drop out; add
+  // a dab of hot glue if yours is loose
   if (spk_shape == "box")
     for (s = [-1, 1])
       translate([s * (bay_w / 2) - 0.4, grille_t + 2, floor_t + 2])
         cube([0.8, spk_depth - 3, bay_h - 4]);
+}
+
+// The lead tube: a straight, covered run from the bottom of the bay's back
+// wall up into the chin slot, beside the USB-C plug. It starts on the bed (so
+// it prints without support, about 40 deg from vertical) and stops 0.5 mm
+// short of the case's outside, cut to its curve. Thread the lead's plug up
+// it from the bay before the speaker goes in.
+tube_od = tube_bore + 2 * tube_wall;
+tube_zl = lip_t + usb_from_front - chin_h / 2 + tube_bore / 2 + 1;  // inside the chin slot
+function tube_entry(depth) = case_pt([-tube_x, -case_r + depth, tube_zl]);
+tube_start = [tube_x, front_l - bay_back / 2, tube_od / 2];
+
+module tube_outer() {
+  difference() {
+    hull() {
+      translate(tube_start) sphere(d = tube_od, $fn = 32);
+      translate(tube_entry(tube_od / 2)) sphere(d = tube_od, $fn = 32);
+    }
+    place_case() translate([0, 0, -10]) cylinder(d = od + 1, h = shell_h + 10);
+    translate([-200, -200, -10]) cube([400, 400, 10]);   // flat on the bed
+  }
+}
+
+module tube_bore() {
+  hull() {
+    translate(tube_start - [0, bay_back + 1, 0]) sphere(d = tube_bore, $fn = 32);
+    translate(tube_start) sphere(d = tube_bore, $fn = 32);
+  }
+  hull() {
+    translate(tube_start) sphere(d = tube_bore, $fn = 32);
+    translate(tube_entry(4)) sphere(d = tube_bore, $fn = 32);   // out into the slot
+  }
 }
 
 module magnet_pockets() {
@@ -297,22 +340,28 @@ module sled() {
     }
     // trench: open top, bottom and back
     translate([-trench / 2, front_l, -1]) cube([trench, sled_l, sled_h + 2]);
-    speaker_bay();
-    magnet_pockets();
     // soften the top front edge
     translate([-sled_w / 2 - 1, 0, sled_h]) rotate([0, 90, 0])
       linear_extrude(sled_w + 2) polygon([[0, -1], [1.5, -1], [0, 1.5]]);
   }
-  crush_ribs();
 }
 
 module mount() {
-  sled();
-  intersection() {
-    union() { legs(); gussets(); }
-    // cut the legs off at the machine top
-    translate([-200, -200, 0]) cube([400, 400, 400]);
+  difference() {
+    union() {
+      sled();
+      tube_outer();
+      intersection() {
+        union() { legs(); gussets(); }
+        // cut the legs off at the machine top
+        translate([-200, -200, 0]) cube([400, 400, 400]);
+      }
+    }
+    speaker_bay();
+    tube_bore();
+    magnet_pockets();
   }
+  crush_ribs();
 }
 
 // a stand-in for the speaker, for the assembly view
