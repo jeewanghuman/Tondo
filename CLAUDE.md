@@ -576,28 +576,37 @@ top toward the back. Three parts:
 - `shell` (bezel-down print): 96-flute bezel, can, and a flat "fitting" under
   the can (a prism along the case axis, so it prints with no overhang) with
   a 20 mm slot into the stem, open to the back edge so the board slides in
-  with its cables plugged, and 2 x M3 pilots, each at the bottom of a 7.4 mm
+  with its cables plugged (it starts `funnel_l` = 15 ahead of the stem's
+  axis, ~5 mm behind the glass), and 2 x M3 pilots, each at the bottom of a 7.4 mm
   socket 1.4 deep (the locating key). Glass on a 2.5 mm lip.
 - `cover` (dome-up print, inside face on the bed -- so NO pocket on the
   inside face; `back_room` adds depth instead): plug held by 4 radial M2.5,
   an ellipsoid dome with 24 radial vents and the name debossed on the crown.
   No M4 pair any more: Apollo 2's stand and magnet mount no longer fit.
-- `stem` (upright print, no supports): flanged base with 6 magnet pockets, a
-  speaker pocket open UNDERNEATH (the machine's top closes it) under a
-  "shower screen" of 1.5 mm holes (through over the speaker, 1 mm dimples
-  elsewhere -- 2D unions, so it renders in ~50 s), a stem (24 OD, 17 bore =
-  a USB-C plug's diagonal) rising straight then bending back `tilt` = 20 deg
-  into a stadium collar (45 deg taper); 2 x M3x12 up through the collar into
+- `stem` (upright print, no supports): a "drip tray" (rounded rectangle,
+  ~111 x 112 x 32, sized from the speaker: `base_h`/`tray_w`/`tray_front`
+  are derived) with 6 magnet pockets behind the speaker, a speaker pocket in
+  front of the stem open UNDERNEATH (the machine's top closes it) under a
+  grate of 2 mm slots (through over the speaker, 1 mm grooves elsewhere),
+  a stem (28 OD, 17 bore = a USB-C plug's diagonal) rising straight then
+  bending back `tilt` = 20 deg into an ELLIPTICAL collar (44 x shell_h-2,
+  taper 16 so every side stays <= 45 deg once leaning 20) whose top is a
+  FUNNEL from the shell's slot footprint into the bore -- a plug hanging
+  anywhere along the slot drops into the stem; 2 x M3x12 up through the collar into
   the fitting, through two 7 mm bosses (1.2 high, chamfered) on the collar's
   top that drop into the fitting's sockets and locate the head (`key_*`;
   ~5.6 mm of thread left in the shell). Channels underneath: speaker -> bore, bore -> an arched exit
   at the back. Every cable runs inside the stem.
 Placement: `head_h` (the fitting's flat above the machine) solves the stem's
 first straight run; an assert fires if it goes negative. Top of the bezel
-176 mm above the machine at the defaults -- cupboard clearance is the
-owner's call. UNVERIFIED (Waveshare publishes only the 115 mm outline and
-nothing on the speaker): `body_depth`, `usb_from_front` (the USB-C port must
-face DOWN into the stem), and the speaker's `spk_*` (box 30x20x9 default).
+198 mm above the machine at the defaults (the 30 mm speaker sets the tray
+height) -- cupboard clearance is the owner's call. MEASURED by the owner
+(2026-12): fit 0.5 good (fit slice printed), board 30 deep incl.
+connectors (`body_depth`), speaker 100 x 45 x 30 lying flat (`spk_*`).
+Still unknown: where the USB-C port sits / which way it faces -- the
+slot + funnel cover any downward plug; a back-facing port needs a
+right-angle cable. Stability: the head leans back over the tray, so
+`tray_back` (50) must stay behind the gauge's weight.
 Re-export after changing them: `openscad -D 'part="shell"' -o shell.stl ...`
 (and "cover", "stem", "fit"), then a mesh->3MF step (shell.3mf holds shell +
 cover). Renders: `xvfb-run -a openscad -o x.png` (docs/img/3d-gauge.png and

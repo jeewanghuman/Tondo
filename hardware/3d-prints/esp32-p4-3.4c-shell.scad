@@ -3,11 +3,11 @@
 //
 // The round display is dressed as an espresso machine's pressure gauge: a
 // fluted bezel, a deep can with a domed back, a fitting underneath, and a
-// curved stem rising from a flanged base that sits on the machine's top. The
-// base doubles as the speaker's housing -- the board's own speaker fires up
-// through a pattern of holes laid out like a shower screen -- and the stem
-// is the conduit: the USB-C cable, the paddle cable and the speaker's wire
-// all run up inside it, so none of them shows.
+// curved stem rising from a little drip tray that sits on the machine's top.
+// The tray is the speaker's housing -- the board's own speaker (a 100 x 45 x
+// 30 mm box) lies under its grate and plays up through the slots -- and the
+// stem is the conduit: the USB-C cable, the paddle cable and the speaker's
+// wire all run up inside it, so none of them shows.
 //
 // Three printed parts, 4 x M2.5x6 + 2 x M3x12 screws, 6 x 10x3 mm magnets:
 //   SHELL - the gauge's front: bezel and can. The board drops in from the
@@ -18,51 +18,54 @@
 //   COVER - the domed back: a plug held by 4 radial M2.5 screws through the
 //           can, with vents round the crown and the name on it.
 //           Print it dome-up.
-//   STEM  - base, stem and the fitting's collar in one piece. Two bosses on
+//   STEM  - tray, stem and the fitting's collar in one piece. Two bosses on
 //           the collar drop into sockets in the flat under the can, which
-//           locates the head; two M3 screws come up through them. The
-//           speaker pushes up into a pocket in the base; the machine's top
-//           closes it, and the channels underneath. Print it standing up.
+//           locates the head; two M3 screws come up through them, and the
+//           collar's funnel takes the cables from anywhere along the slot
+//           down into the stem. The speaker pushes up into a pocket in the
+//           tray; the machine's top closes it, and the channels underneath.
+//           Print it standing up.
 //
-// MEASURE BEFORE PRINTING. Waveshare publishes only the 115 mm outline; the
-// numbers marked MEASURE are best guesses. Print `part = "fit"` first (a 4 mm
-// slice, ~10 min) to check the glass fit, then set the rest.
+// MEASURED (owner, 2026-12): the glass fit (the fit slice prints well at
+// `fit` = 0.5), the board's depth (30 mm, connectors included) and the
+// speaker (100 x 45 x 30 mm). Print `part = "fit"` first (a 4 mm slice,
+// ~10 min) if you change the glass fit.
 //
 // Export:  openscad -D 'part="shell"' -o shell.stl esp32-p4-3.4c-shell.scad
 //          (part = "shell" | "cover" | "stem" | "fit" | "assembly")
 //
-// Previews and renders need nothing but OpenSCAD; the shower screen's holes
-// are 2D unions, so a full render takes a minute or so.
+// Previews and renders need nothing but OpenSCAD; the grate's slots are 2D
+// unions, so a full render of the stem takes about half a minute.
 
 part = "assembly";
 
-/* [Board - MEASURE] */
+/* [Board] */
 glass_d     = 115.0;  // glass diameter (Waveshare: 115 x 115 mm outline)
-body_depth  = 14.0;   // MEASURE: front of the glass to the deepest point at the back
-                      //   (connectors, header pins, SD card included)
-usb_from_front = 9.0; // MEASURE: front of the glass to the CENTRE of the USB-C port,
-                      //   which must face DOWN (the stem is underneath)
+body_depth  = 30.0;   // front of the glass to the deepest point at the back
+                      //   (connectors included; measured 30)
 back_room   = 2.0;    // extra room behind the board
 
-/* [Speaker - MEASURE] */
-spk_shape = "box";    // "box" (a sealed rectangular cavity speaker) or "round"
-spk_w     = 30.0;     // MEASURE box: the sounding face, left-right
-spk_h     = 20.0;     // MEASURE box: the sounding face, front-back (it lies face up)
-spk_d     = 40.0;     // MEASURE round: frame diameter
-spk_depth = 9.0;      // MEASURE: face to back, magnet included
+/* [Speaker] */
+spk_shape = "box";    // "box" (a rectangular speaker) or "round"
+spk_w     = 100.0;    // box: left-right (measured 100)
+spk_h     = 45.0;     // box: front-back -- it lies flat, a big face up (measured 45)
+spk_d     = 40.0;     // round: frame diameter
+spk_depth = 30.0;     // its height as it lies (measured 30)
 spk_fit   = 0.6;
 
 /* [Look] */
 tilt      = 20;       // the gauge leans back this far, degrees, to face you
-head_h    = 52;       // height of the fitting's flat (under the can) above the machine
+head_h    = 71;       // height of the fitting's flat (under the can) above the machine
 bezel_rise = 3.25;    // how far the bezel stands proud of the can, radially
 bezel_l   = 7;        // bezel depth, front to back
 flutes    = 96;       // grooves round the bezel
 dome_h    = 13;       // how far the back domes out behind the can
 name      = "TONDO";  // on the dome's crown ("" for none)
-base_d    = 116;      // the flanged base
-base_h    = 14;
-stem_od   = 24;
+tray_side = 5;        // the tray's wall beside and in front of the speaker
+tray_back = 50;       // the tray's back edge, behind the stem's axis (the head leans
+                      //   back over it: keep the gauge's weight inside the tray)
+tray_rc   = 10;       // the tray's corners, seen from above
+stem_od   = 28;
 stem_bore = 17;       // passes a USB-C plug (12.4 x 6.5 overmould, ~14 corner to corner)
 stem_r    = 40;       // radius of the stem's bend
 
@@ -74,6 +77,8 @@ lip_t = 1.6;   // front lip thickness
 plug_t = 7.0;  // the cover's plug (the depth it sits inside the can)
 plug_fit = 0.3;
 chin_w = 20;   // the slot down into the stem: the USB-C plug + the other wires
+funnel_l = 15; // the slot reaches this far ahead of the stem's axis (and back to the
+               //   can's back edge); the collar's funnel matches it
 m25_clear = 2.9;  // M2.5 clearance in the can wall
 m25_pilot = 2.3;  // M2.5 pilot in the cover's rim
 m3_clear  = 3.4;
@@ -86,6 +91,15 @@ magnet_h  = 3.2;
 
 $fn = 160;
 
+// the speaker lies on the machine's top, under the tray's grate
+spk_x    = spk_shape == "round" ? spk_d + spk_fit : spk_w + spk_fit;
+spk_y    = spk_shape == "round" ? spk_d + spk_fit : spk_h + spk_fit;
+screen_t = 1.6;                            // the grate's skin over the speaker
+base_h   = max(14, spk_depth + 0.5 + screen_t);
+tray_w   = max(100, spk_x + 2 * tray_side);
+spk_cy   = -(stem_bore / 2 + 3 + spk_y / 2);   // just in front of the stem's bore
+tray_front = spk_cy - spk_y / 2 - tray_side;
+
 bore    = glass_d + fit;
 od      = bore + 2 * wall;                 // the can
 r_can   = od / 2;
@@ -97,8 +111,8 @@ screw_angles = [45, 135, 225, 315];        // clear of the fitting at 270
 // the fitting: a flat under the can, flush with the bezel's bottom, 44 wide
 fit_w   = 44;
 r_flat  = r_bezel;
-chin_z0 = lip_t + usb_from_front - 4.5;    // the slot starts just ahead of the plug
 fit_zc  = shell_h / 2;                     // the stem's axis, front-to-back
+chin_z0 = fit_zc - funnel_l;               // where the slot starts
 fit_screw_x = 17;                          // the two M3s, either side of the stem
 
 // ---------------------------------------------------------------- the head
@@ -217,9 +231,10 @@ sin_t = sin(tilt);
 cos_t = cos(tilt);
 up    = [0, sin_t, cos_t];                 // the stem's direction at the top
 
-collar_h   = 9;                            // the collar's flat part, then a taper
-collar_tap = 10;                           // 45 deg: prints without support
-stem_top_l = 4;                            // straight run between the bend and the collar
+collar_h   = 7;                            // the collar's flat part, then a taper
+collar_tap = 16;                           // <= 45 deg everywhere once the stem leans 20
+stem_top_l = 3;                            // straight run between the bend and the collar
+coll_d     = shell_h - 2;                  // the collar, front-back: the fitting's depth
 // the stem rises straight, bends back through `tilt`, runs straight into the
 // collar: solve its first straight run from head_h
 arc_rise = stem_r * sin_t;
@@ -263,12 +278,13 @@ module stem_path(d, ext = 0) {
 
 // the collar, in the fitting's frame: z = 0 the flat under the can, going
 // down; a stadium block that tapers onto the stem
+// an ellipse, fit_w across and coll_d front-back, tapering onto the stem
 module collar_local() {
   difference() {
     union() {
       hull() {
         translate([0, 0, -collar_h]) linear_extrude(collar_h)
-          hull() for (sx = [-1, 1]) translate([sx * (fit_w / 2 - 12), 0]) circle(r = 12, $fn = 48);
+          scale([1, coll_d / fit_w]) circle(d = fit_w, $fn = 96);
         translate([0, 0, -collar_h - collar_tap]) cylinder(d = stem_od, h = 0.01, $fn = 64);
       }
       // the locating key: a boss round each screw, chamfered to lead in, that
@@ -278,6 +294,12 @@ module collar_local() {
         cylinder(d = key_d, h = key_h - 0.4 + 0.01, $fn = 48);
         translate([0, 0, key_h - 0.4]) cylinder(d1 = key_d, d2 = key_d - 0.8, h = 0.4, $fn = 48);
       }
+    }
+    // the funnel: the slot's footprint at the top, narrowing into the bore,
+    // so a plug hanging anywhere along the slot drops into the stem
+    hull() {
+      translate([-chin_w / 2, -funnel_l, -0.01]) cube([chin_w, 2 * funnel_l, 1]);
+      translate([0, 0, -collar_h - collar_tap - 0.5]) cylinder(d = stem_bore, h = 0.01, $fn = 64);
     }
     // the M3s come up from below; their heads sit in seats 5 mm under the flat
     for (sx = [-1, 1]) translate([sx * fit_screw_x, 0, 0]) {
@@ -295,41 +317,48 @@ module place_fitting() {
               [0, 0,      0,     1  ]]) children();
 }
 
-r_base = base_d / 2;
-edge_r = 4;
-flare_r = 22;                              // where the base flares up into the stem
+edge_r  = 4;
+flare_r = 22;                              // where the tray flares up into the stem
+
+// the tray from above: a rounded rectangle, the stem's axis at the origin
+module tray_2d(inset = 0) {
+  offset(r = tray_rc - inset) offset(delta = -tray_rc)
+    translate([-tray_w / 2, tray_front]) square([tray_w, tray_back - tray_front]);
+}
 
 module base_body() {
   hull() {
-    cylinder(r = r_base, h = 0.01);
-    translate([0, 0, base_h - edge_r]) rotate_extrude($fn = 160)
-      translate([r_base - edge_r, 0]) circle(r = edge_r, $fn = 32);
+    linear_extrude(base_h - edge_r) tray_2d();
+    // the top edge rounded: a torus at each corner
+    for (cx = [-1, 1], cy = [tray_front + tray_rc, tray_back - tray_rc])
+      translate([cx * (tray_w / 2 - tray_rc), cy, base_h - edge_r]) rotate_extrude($fn = 64)
+        translate([tray_rc - edge_r, 0]) circle(r = edge_r, $fn = 24);
   }
-  // a concave flare from the base's top into the stem
+  // a concave flare from the tray's top into the stem
   translate([0, 0, base_h - 0.01]) rotate_extrude($fn = 96) difference() {
     square([flare_r, 9]);
     translate([flare_r, 9]) scale([(flare_r - stem_od / 2) / 9, 1]) circle(r = 9, $fn = 48);
   }
 }
 
-// the speaker's pocket: in front of the stem, face up under the screen
-spk_x = spk_shape == "round" ? spk_d + spk_fit : spk_w + spk_fit;
-spk_y = spk_shape == "round" ? spk_d + spk_fit : spk_h + spk_fit;
-spk_cy = -(flare_r + 4 + spk_y / 2);
-screen_t = 1.6;                            // the skin the holes go through
+// the speaker's pocket: in front of the stem, lying flat under the grate
 module speaker_pocket_2d(inset = 0) {
   translate([0, spk_cy])
     if (spk_shape == "round") circle(d = spk_x - 2 * inset, $fn = 96);
     else square([spk_x - 2 * inset, spk_y - 2 * inset], center = true);
 }
 
-// the shower screen: rings of holes over the base's top. Over the speaker
-// they go through; everywhere else they are 1 mm dimples, so the pattern
-// reads as one screen.
-module screen_holes_2d() {
-  for (r = [flare_r + 3 : 3.6 : r_base - edge_r - 1.5]) {
-    n = floor(2 * PI * r / 3.6);
-    for (i = [0 : n - 1]) rotate(i * 360 / n + r * 7) translate([r, 0]) circle(d = 1.5, $fn = 10);
+// the grate: slots across the whole top, like the Micra's own drip tray.
+// Over the speaker they go through; everywhere else they are 1 mm grooves,
+// so it reads as one grate.
+grate_pitch = 4.5;
+grate_slot  = 2;
+module grate_2d() {
+  difference() {
+    for (y = [tray_front + edge_r + 3 : grate_pitch : tray_back - edge_r - 3])
+      hull() for (sx = [-1, 1]) translate([sx * (tray_w / 2 - edge_r - 4), y])
+        circle(d = grate_slot, $fn = 12);
+    circle(r = flare_r + 2.5);
   }
 }
 
@@ -345,20 +374,22 @@ module stem() {
     translate([0, 0, -1]) cylinder(d = stem_bore, h = base_h);
     // the speaker's pocket, open underneath
     translate([0, 0, -1]) linear_extrude(base_h - screen_t + 1) speaker_pocket_2d();
-    // the screen
+    // the grate
     translate([0, 0, base_h - screen_t - 0.5]) linear_extrude(screen_t + 1)
-      intersection() { screen_holes_2d(); speaker_pocket_2d(1.5); }
+      intersection() { grate_2d(); speaker_pocket_2d(1.5); }
     translate([0, 0, base_h - 1]) linear_extrude(2)
-      difference() { screen_holes_2d(); speaker_pocket_2d(1.5); }
+      difference() { grate_2d(); speaker_pocket_2d(1.5); }
     // channels underneath: the speaker's wire to the bore, every cable out the back
     translate([-4.5, spk_cy, -1]) cube([9, -spk_cy, 7]);
     hull() {                               // arched where it leaves the base
-      translate([-6, 0, -1]) cube([12, r_base + 1, 1]);
-      translate([0, 0, 2]) rotate([-90, 0, 0]) cylinder(r = 6, h = r_base + 1, $fn = 32);
+      translate([-6, 0, -1]) cube([12, tray_back + 1, 1]);
+      translate([0, 0, 2]) rotate([-90, 0, 0]) cylinder(r = 6, h = tray_back + 1, $fn = 32);
     }
     // magnets
-    for (a = [0 : 60 : 300]) rotate([0, 0, a]) translate([r_base - 13, 0, -0.01])
-      cylinder(d = magnet_d, h = magnet_h + 0.01, $fn = 48);
+    // magnets: behind the speaker, under the gauge's weight
+    for (p = [[1, 0], [1, tray_back - 16], [0.46, tray_back - 14]], sx = [-1, 1])
+      translate([sx * p[0] * (tray_w / 2 - 16), p[1], -0.01])
+        cylinder(d = magnet_d, h = magnet_h + 0.01, $fn = 48);
   }
   // two ribs that pinch the speaker so it doesn't drop out or buzz
   if (spk_shape == "box")
@@ -395,5 +426,5 @@ else if (part == "stem" || part == "mount") stem();
 else if (part == "fit" || part == "gauge") fit_slice();
 else if (part == "head") head_assembly();
 else assembly();
-echo(str("gauge: base ", base_d, " mm; fitting ", head_h, " mm above the machine; top ",
+echo(str("gauge: tray ", tray_w, " x ", tray_back - tray_front, " x ", base_h, " mm; fitting ", head_h, " mm above the machine; top ",
          round(case_pt([0, r_bezel, 0])[2]), " mm; first straight run ", stem_l1, " mm"));
