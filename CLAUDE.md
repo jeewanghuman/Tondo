@@ -596,7 +596,12 @@ top toward the back. Three parts:
   the fitting, through two 7 mm bosses (1.2 high, chamfered) on the collar's
   top that drop into the fitting's sockets and locate the head (`key_*`;
   ~5.6 mm of thread left in the shell). Channels underneath: speaker -> bore, bore -> an arched exit
-  at the back. Every cable runs inside the stem.
+  at the back. Every cable runs inside the stem. The stem's path is two
+  cylinders + ONE rotate_extrude bend meeting in identical 64-gon circles
+  (same plane, same vertices); the old chain of hull()ed thin discs met
+  edge-to-edge and exported 4-9 non-manifold edges that Bambu Studio
+  flagged ("non-manifold edges", "reversed faces"). Check exports with a
+  manifold test (every edge in exactly 2 triangles, opposite directions).
 Placement: `head_h` (the fitting's flat above the machine) solves the stem's
 first straight run; an assert fires if it goes negative. Top of the bezel
 198 mm above the machine at the defaults (the 30 mm speaker sets the tray

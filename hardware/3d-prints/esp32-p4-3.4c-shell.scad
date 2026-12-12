@@ -258,27 +258,21 @@ module place_case() {
 
 // ---------------------------------------------------------------- the stem
 
-// a disc of diameter d at a point of the stem's path, facing along it
-module path_disc(p, ang, d) {
-  translate(p) rotate([-ang, 0, 0]) cylinder(d = d, h = 0.01, center = true, $fn = 64);
-}
-
+// Straight up, the bend, straight into the collar. The three pieces meet in
+// exactly the same circle (same plane, same 64 vertices): the bend is one
+// swept tube, not a chain of hulls -- chained hulls met edge-to-edge and left
+// non-manifold edges in the exported mesh.
 module stem_path(d, ext = 0) {
-  // straight up, the bend in 10 steps, straight into the collar
-  hull() { path_disc([0, 0, -ext], 0, d); path_disc(S, 0, d); }
-  for (i = [0 : 9]) {
-    a0 = tilt * i / 10;  a1 = tilt * (i + 1) / 10;
-    hull() {
-      path_disc(S + [0, stem_r * (1 - cos(a0)), stem_r * sin(a0)], a0, d);
-      path_disc(S + [0, stem_r * (1 - cos(a1)), stem_r * sin(a1)], a1, d);
-    }
-  }
-  hull() { path_disc(A, tilt, d); path_disc(T + up * ext, tilt, d); }
+  translate([0, 0, -ext]) cylinder(d = d, h = S[2] + ext, $fn = 64);
+  // the bend: a torus section about an axis along x through (0, stem_r, S.z);
+  // its local x (radial) is world -y, local y (sweep) world +z
+  multmatrix([[0, 0, -1, 0], [-1, 0, 0, stem_r], [0, 1, 0, S[2]], [0, 0, 0, 1]])
+    rotate_extrude(angle = tilt, $fn = 360) translate([stem_r, 0]) circle(d = d, $fn = 64);
+  translate(A) rotate([-tilt, 0, 0]) cylinder(d = d, h = top_run + ext, $fn = 64);
 }
 
 // the collar, in the fitting's frame: z = 0 the flat under the can, going
-// down; a stadium block that tapers onto the stem
-// an ellipse, fit_w across and coll_d front-back, tapering onto the stem
+// down; an ellipse, fit_w across and coll_d front-back, tapering onto the stem
 module collar_local() {
   difference() {
     union() {
@@ -337,7 +331,8 @@ module base_body() {
   // a concave flare from the tray's top into the stem
   translate([0, 0, base_h - 0.01]) rotate_extrude($fn = 96) difference() {
     square([flare_r, 9]);
-    translate([flare_r, 9]) scale([(flare_r - stem_od / 2) / 9, 1]) circle(r = 9, $fn = 48);
+    // its top edge ends 0.6 inside the stem, so the two never meet edge-on
+    translate([flare_r, 9]) scale([(flare_r - stem_od / 2 + 0.6) / 9, 1]) circle(r = 9, $fn = 48);
   }
 }
 
@@ -371,7 +366,6 @@ module stem() {
     }
     // the bore, from under the base to the top of the collar
     stem_path(stem_bore, ext = 2);
-    translate([0, 0, -1]) cylinder(d = stem_bore, h = base_h);
     // the speaker's pocket, open underneath
     translate([0, 0, -1]) linear_extrude(base_h - screen_t + 1) speaker_pocket_2d();
     // the grate
