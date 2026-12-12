@@ -233,50 +233,48 @@ round glass. Power, clock and pin details live in
 
 The case dresses the round display as an espresso machine's pressure gauge: a
 fluted bezel, a deep can with a domed back, a fitting underneath, and a curved
-stem rising from a flanged base that sits on the Micra's top, toward the back,
-held by magnets. The gauge leans back 20° so the glass faces you. The base
-houses the speaker from the board's box, which plays up through a pattern of
-holes laid out like a shower screen. The stem is the conduit: the USB‑C cable,
-the paddle cable and the speaker's wire all run up inside it, so no cable
-shows.
+stem rising from a little drip tray that sits on the Micra's top, toward the
+back, held by magnets. The gauge leans back 20° so the glass faces you. The
+tray houses the speaker from the board's box, which plays up through the slots
+of its grate. The stem is the conduit: the USB‑C cable, the paddle cable and
+the speaker's wire all run up inside it, so no cable shows.
 
-![The gauge case on its stem and base, from the front](docs/img/3d-gauge.png)
+![The gauge case on its stem and drip tray, from the front](docs/img/3d-gauge.png)
 
-![From behind: the domed back with its vents, and the cable exit low on the base](docs/img/3d-gauge-back.png)
+![From behind: the domed back with its vents, and the cable exit low on the tray](docs/img/3d-gauge-back.png)
 
 Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
 
 | File | What it is |
 |------|------------|
-| [`esp32-p4-3.4c-shell.scad`](hardware/3d-prints/esp32-p4-3.4c-shell.scad) | The whole design as an editable [OpenSCAD](https://openscad.org/) model — the measurements, the speaker's size, the lean and the height are settings at the top. |
+| [`esp32-p4-3.4c-shell.scad`](hardware/3d-prints/esp32-p4-3.4c-shell.scad) | The whole design as an editable [OpenSCAD](https://openscad.org/) model — the board's depth, the speaker's size, the lean and the height are settings at the top. |
 | [`esp32-p4-3.4c-shell.3mf`](hardware/3d-prints/esp32-p4-3.4c-shell.3mf) | The gauge's **shell** (bezel and can; print it bezel‑down) and its domed **cover** (print it dome‑up). |
-| [`esp32-p4-3.4c-stem.3mf`](hardware/3d-prints/esp32-p4-3.4c-stem.3mf) | The **base, stem and collar**, in one piece — print it standing up, no supports. PETG or ASA rather than PLA: the Micra's top gets warm. |
+| [`esp32-p4-3.4c-stem.3mf`](hardware/3d-prints/esp32-p4-3.4c-stem.3mf) | The **tray, stem and collar**, in one piece — print it standing up, no supports. PETG rather than PLA: the Micra's top gets warm (ASA can warp on the solid tray without a heated chamber). |
 | [`esp32-p4-3.4c-fit-gauge.3mf`](hardware/3d-prints/esp32-p4-3.4c-fit-gauge.3mf) | A 4 mm slice of the case front — print it first (about 10 minutes) to check how the glass fits. |
 | [`tondo-wiring-gasket.3mf`](hardware/3d-prints/tondo-wiring-gasket.3mf) | Optional **wiring gasket** (designed for Apollo 2) — spaces the Micra's cover so the wiring can run underneath it. |
 | [`tondo-stand.3mf`](hardware/3d-prints/tondo-stand.3mf), [`tondo-magnet-mount.3mf`](hardware/3d-prints/tondo-magnet-mount.3mf) | Apollo 2's counter‑top stand and magnet mount, kept for its rectangular shells. They don't fit the gauge case, which has no flat back. |
 
 > [!NOTE]
-> **Measure before you print.** Waveshare publishes only the board's 115 mm
-> outline and nothing about the speaker, so the case's depth, the height of the
-> USB‑C port and the speaker's size are estimates. They're the values marked
-> `MEASURE` at the top of the `.scad` file: check them against your board and
-> speaker, print the fit gauge, adjust, and export each part
+> **Sized from a real unit.** The case is drawn for a board 30 mm deep from
+> the front of the glass to the tips of its connectors, and the speaker from
+> Waveshare's box, 100 × 45 × 30 mm, lying flat. If yours differ, set
+> `body_depth` and `spk_w`, `spk_h`, `spk_depth` at the top of the `.scad`
+> file (or `spk_shape = "round"` and `spk_d`) and export each part
 > (`openscad -D 'part="shell"' -o shell.stl esp32-p4-3.4c-shell.scad`, and the
-> same with `"cover"` and `"stem"`). The design assumes the USB‑C port is on
-> the bottom edge of the board, above the stem.
-
-The speaker pocket is sized for a rectangular speaker 30 × 20 × 9 mm; set
-`spk_w`, `spk_h` and `spk_depth` to yours (or `spk_shape = "round"` and
-`spk_d`).
+> same with `"cover"` and `"stem"`). The slot under the can runs nearly its
+> whole depth and the collar below it is a funnel into the stem, so the USB‑C
+> plug can hang down anywhere along it; if your board's port faces the back
+> rather than down, use a right‑angle USB‑C cable.
 
 **Putting it together**
 
-1. Turn the base over. Push the speaker up into its pocket, face first; the
-   ribs hold it, and a dab of hot glue stops a loose one buzzing. Lay its wire
-   along the short channel to the middle and up the stem.
+1. Turn the tray over. Push the speaker up into its pocket, a big face first;
+   the ribs at its ends hold it, and a dab of hot glue stops a loose one
+   buzzing. Lay its wire along the short channel to the middle and up the
+   stem.
 2. Thread the USB‑C cable and the paddle cable up the stem from underneath,
    board end first, and lay them in the channel that leaves the back of the
-   base.
+   tray.
 3. Plug all three into the board. Slide the board into the shell from behind,
    its cables passing down through the slot in the fitting, then press the
    cover in and fit its 4 screws.
@@ -284,12 +282,14 @@ The speaker pocket is sized for a rectangular speaker 30 × 20 × 9 mm; set
    drop into sockets under the fitting, which square the gauge up. Then drive
    the 2 screws up through the collar into it.
 5. Stand it on the machine's top, toward the back; the magnets hold it, and the
-   machine's top closes the speaker pocket and the channels. If the magnets
+   machine's top closes the speaker pocket and the channels. The tray is
+   about 111 × 112 mm and 32 mm tall. If the magnets
    don't hold on your machine, fit 10 mm rubber feet in the same pockets.
 
-As drawn, the top of the bezel stands 176 mm above the machine — check that
-against any cupboard above it. `head_h` lowers the gauge (by up to 3 mm at the
-default stem bend) and `tilt` changes the lean. If the speaker's wire doesn't
+As drawn, the top of the bezel stands 198 mm above the machine — check that
+against any cupboard above it. The tall speaker sets most of that; `tilt`
+changes the lean, and `head_h` can come down by under 1 mm before the stem
+has no straight run left. If the speaker's wire doesn't
 reach the board's speaker header, add a PH2.0 extension.
 
 This [short video](https://youtube.com/shorts/Ea0IaJ7hjvQ) shows how the
@@ -302,7 +302,7 @@ Fasteners:
   cover.
 - **Case to stem**: 2 × **M3×12 mm** screws up through the collar into the
   fitting.
-- **Base**: 6 × **10 mm × 3 mm** neodymium disc magnets.
+- **Tray**: 6 × **10 mm × 3 mm** neodymium disc magnets.
 
 ---
 
