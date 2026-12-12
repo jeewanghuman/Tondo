@@ -219,7 +219,7 @@ where something lives.
 | **Inside** | ESP32‑P4 (32 MB flash, 32 MB PSRAM); Wi‑Fi 6 + Bluetooth LE via an on‑board ESP32‑C6 |
 | **Also used** | speaker (warm‑up chime, button clicks), microSD slot (shot history, settings backup), 40‑pin header (paddle wiring) |
 | **Power** | USB‑C. There's no battery circuit on this board. |
-| **Enclosure** | [3D‑printed round case](#3d-prints) — the board has none |
+| **Enclosure** | [3D‑printed gauge case and stand](#3d-prints) — the board has none |
 | **Auto‑shot wiring** *(optional)* | DIY cable with an external opto module — see the [wiring guide](docs/WIRING.md) |
 
 The 3.4C is the same electronics as Waveshare's rectangular
@@ -229,37 +229,80 @@ round glass. Power, clock and pin details live in
 
 <a id="3d-prints"></a>
 
-### 3D‑printed case and mounts
+### 3D‑printed case and stand
+
+The case dresses the round display as an espresso machine's pressure gauge: a
+fluted bezel, a deep can with a domed back, a fitting underneath, and a curved
+stem rising from a flanged base that sits on the Micra's top, toward the back,
+held by magnets. The gauge leans back 20° so the glass faces you. The base
+houses the speaker from the board's box, which plays up through a pattern of
+holes laid out like a shower screen. The stem is the conduit: the USB‑C cable,
+the paddle cable and the speaker's wire all run up inside it, so no cable
+shows.
+
+![The gauge case on its stem and base, from the front](docs/img/3d-gauge.png)
+
+![From behind: the domed back with its vents, and the cable exit low on the base](docs/img/3d-gauge-back.png)
 
 Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
 
 | File | What it is |
 |------|------------|
-| [`esp32-p4-3.4c-shell.scad`](hardware/3d-prints/esp32-p4-3.4c-shell.scad) | The round **case** for the 3.4C, as an editable [OpenSCAD](https://openscad.org/) model: a cup the board drops into from behind, and a back cover held by 4 screws. The cover has the same two mounting holes as Apollo 2's stand and magnet mount, so they fit it unchanged. |
-| [`esp32-p4-3.4c-shell.3mf`](hardware/3d-prints/esp32-p4-3.4c-shell.3mf) | The case exported ready to print. |
+| [`esp32-p4-3.4c-shell.scad`](hardware/3d-prints/esp32-p4-3.4c-shell.scad) | The whole design as an editable [OpenSCAD](https://openscad.org/) model — the measurements, the speaker's size, the lean and the height are settings at the top. |
+| [`esp32-p4-3.4c-shell.3mf`](hardware/3d-prints/esp32-p4-3.4c-shell.3mf) | The gauge's **shell** (bezel and can; print it bezel‑down) and its domed **cover** (print it dome‑up). |
+| [`esp32-p4-3.4c-stem.3mf`](hardware/3d-prints/esp32-p4-3.4c-stem.3mf) | The **base, stem and collar**, in one piece — print it standing up, no supports. PETG or ASA rather than PLA: the Micra's top gets warm. |
 | [`esp32-p4-3.4c-fit-gauge.3mf`](hardware/3d-prints/esp32-p4-3.4c-fit-gauge.3mf) | A 4 mm slice of the case front — print it first (about 10 minutes) to check how the glass fits. |
-| [`tondo-stand.3mf`](hardware/3d-prints/tondo-stand.3mf) | Counter‑top **stand** (designed for Apollo 2). |
-| [`tondo-magnet-mount.3mf`](hardware/3d-prints/tondo-magnet-mount.3mf) | Optional **magnet mount** (designed for Apollo 2) — attaches the display to the Micra's top corner instead of the counter. |
 | [`tondo-wiring-gasket.3mf`](hardware/3d-prints/tondo-wiring-gasket.3mf) | Optional **wiring gasket** (designed for Apollo 2) — spaces the Micra's cover so the wiring can run underneath it. |
+| [`tondo-stand.3mf`](hardware/3d-prints/tondo-stand.3mf), [`tondo-magnet-mount.3mf`](hardware/3d-prints/tondo-magnet-mount.3mf) | Apollo 2's counter‑top stand and magnet mount, kept for its rectangular shells. They don't fit the gauge case, which has no flat back. |
 
 > [!NOTE]
-> **Measure before you print the case.** Waveshare publishes only the board's
-> 115 mm outline, so the case's depth and the position of the USB‑C opening are
-> estimates. They're the values marked `MEASURE` at the top of the `.scad` file:
-> check them against your board, print the fit gauge, adjust, and export
+> **Measure before you print.** Waveshare publishes only the board's 115 mm
+> outline and nothing about the speaker, so the case's depth, the height of the
+> USB‑C port and the speaker's size are estimates. They're the values marked
+> `MEASURE` at the top of the `.scad` file: check them against your board and
+> speaker, print the fit gauge, adjust, and export each part
 > (`openscad -D 'part="shell"' -o shell.stl esp32-p4-3.4c-shell.scad`, and the
-> same with `"cover"`).
+> same with `"cover"` and `"stem"`). The design assumes the USB‑C port is on
+> the bottom edge of the board, above the stem.
+
+The speaker pocket is sized for a rectangular speaker 30 × 20 × 9 mm; set
+`spk_w`, `spk_h` and `spk_depth` to yours (or `spk_shape = "round"` and
+`spk_d`).
+
+**Putting it together**
+
+1. Turn the base over. Push the speaker up into its pocket, face first; the
+   ribs hold it, and a dab of hot glue stops a loose one buzzing. Lay its wire
+   along the short channel to the middle and up the stem.
+2. Thread the USB‑C cable and the paddle cable up the stem from underneath,
+   board end first, and lay them in the channel that leaves the back of the
+   base.
+3. Plug all three into the board. Slide the board into the shell from behind,
+   its cables passing down through the slot in the fitting, then press the
+   cover in and fit its 4 screws.
+4. Set the fitting on the collar: the two round bosses on the collar's top
+   drop into sockets under the fitting, which square the gauge up. Then drive
+   the 2 screws up through the collar into it.
+5. Stand it on the machine's top, toward the back; the magnets hold it, and the
+   machine's top closes the speaker pocket and the channels. If the magnets
+   don't hold on your machine, fit 10 mm rubber feet in the same pockets.
+
+As drawn, the top of the bezel stands 176 mm above the machine — check that
+against any cupboard above it. `head_h` lowers the gauge (by up to 3 mm at the
+default stem bend) and `tilt` changes the lean. If the speaker's wire doesn't
+reach the board's speaker header, add a PH2.0 extension.
 
 This [short video](https://youtube.com/shorts/Ea0IaJ7hjvQ) shows how the
-magnet mount and wiring gasket fit together on the machine (it shows upstream's
-rectangular display; the mount is the same).
+wiring gasket fits on the machine (with upstream's rectangular display and its
+magnet mount).
 
 Fasteners:
 
-- **Case**: 4 × **M2.5×6 mm** screws through the side of the case into the
-  back cover.
-- **Stand or magnet mount**: 2 × **M4‑0.7×8 mm** screws into the back cover.
-- **Magnet mount**: 8 × **10 mm × 3 mm** neodymium disc magnets.
+- **Case**: 4 × **M2.5×6 mm** screws through the side of the can into the
+  cover.
+- **Case to stem**: 2 × **M3×12 mm** screws up through the collar into the
+  fitting.
+- **Base**: 6 × **10 mm × 3 mm** neodymium disc magnets.
 
 ---
 
@@ -383,7 +426,7 @@ include/platform_host/  Host fakes
 include/ui/             UI headers (widgets, screen profiles, timezones)
 include/vendor/         Vendored third-party headers (stb_image_write)
 src/                    Implementations (see Architecture above)
-hardware/3d-prints/     The round case (OpenSCAD + 3MF), stand and mounts
+hardware/3d-prints/     The gauge case and stand (OpenSCAD + 3MF), Apollo 2's mounts
 tools/                  sim.sh, flash.sh, lmtoken (Go), annotate_docs.py,
                         PlatformIO helper scripts
 renders/                Simulator output (PNG)
