@@ -608,6 +608,11 @@ first straight run; an assert fires if it goes negative. Top of the bezel
 height) -- cupboard clearance is the owner's call. MEASURED by the owner
 (2026-12): fit 0.5 good (fit slice printed), board 30 deep incl.
 connectors (`body_depth`), speaker 100 x 45 x 30 lying flat (`spk_*`).
+HEAD DEPTH (owner, 2026-12-13: 51.5 mm was "too deep"): lip 1.6 +
+`body_depth` 30 + `back_room` 1 + the cover's plug `plug_t` 5.5 (inside
+the can; the M2.5s need ~5.5) = a 38.1 can, + the dome (`dome_h` 6 ->
+~5 mm) = ~43 mm. The cover is SOLID (it prints dome-up on its inside
+face, so no pocket), so every mm of dome is pure depth -- keep it low.
 Still unknown: where the USB-C port sits / which way it faces -- the
 slot + funnel cover any downward plug; a back-facing port needs a
 right-angle cable. Stability: the head leans back over the tray, so

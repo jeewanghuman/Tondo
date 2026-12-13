@@ -43,7 +43,7 @@ part = "assembly";
 glass_d     = 115.0;  // glass diameter (Waveshare: 115 x 115 mm outline)
 body_depth  = 30.0;   // front of the glass to the deepest point at the back
                       //   (connectors included; measured 30)
-back_room   = 2.0;    // extra room behind the board
+back_room   = 1.0;    // room behind the tallest connector (body_depth includes it)
 
 /* [Speaker] */
 spk_shape = "box";    // "box" (a rectangular speaker) or "round"
@@ -59,7 +59,7 @@ head_h    = 71;       // height of the fitting's flat (under the can) above the 
 bezel_rise = 3.25;    // how far the bezel stands proud of the can, radially
 bezel_l   = 7;        // bezel depth, front to back
 flutes    = 96;       // grooves round the bezel
-dome_h    = 13;       // how far the back domes out behind the can
+dome_h    = 6;        // how far the back domes out behind the can (solid: keep it low)
 name      = "TONDO";  // on the dome's crown ("" for none)
 tray_side = 5;        // the tray's wall beside and in front of the speaker
 tray_back = 50;       // the tray's back edge, behind the stem's axis (the head leans
@@ -74,10 +74,10 @@ fit   = 0.5;   // diametral clearance around the glass (0.25 mm a side)
 wall  = 3.0;   // can wall
 lip   = 2.5;   // how far the front lip overlaps the glass edge
 lip_t = 1.6;   // front lip thickness
-plug_t = 7.0;  // the cover's plug (the depth it sits inside the can)
+plug_t = 5.5;  // the cover's plug (the depth it sits inside the can; holds the M2.5s)
 plug_fit = 0.3;
 chin_w = 20;   // the slot down into the stem: the USB-C plug + the other wires
-funnel_l = 15; // the slot reaches this far ahead of the stem's axis (and back to the
+funnel_l = 14; // the slot reaches this far ahead of the stem's axis (and back to the
                //   can's back edge); the collar's funnel matches it
 m25_clear = 2.9;  // M2.5 clearance in the can wall
 m25_pilot = 2.3;  // M2.5 pilot in the cover's rim

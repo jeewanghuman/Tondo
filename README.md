@@ -257,7 +257,8 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
 > [!NOTE]
 > **Sized from a real unit.** The case is drawn for a board 30 mm deep from
 > the front of the glass to the tips of its connectors, and the speaker from
-> Waveshare's box, 100 × 45 × 30 mm, lying flat. If yours differ, set
+> Waveshare's box, 100 × 45 × 30 mm, lying flat; the gauge's head is then
+> about 43 mm deep, bezel to dome. If yours differ, set
 > `body_depth` and `spk_w`, `spk_h`, `spk_depth` at the top of the `.scad`
 > file (or `spk_shape = "round"` and `spk_d`) and export each part
 > (`openscad -D 'part="shell"' -o shell.stl esp32-p4-3.4c-shell.scad`, and the
