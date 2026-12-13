@@ -248,7 +248,7 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
 | File | What it is |
 |------|------------|
 | [`esp32-p4-3.4c-shell.scad`](hardware/3d-prints/esp32-p4-3.4c-shell.scad) | The whole design as an editable [OpenSCAD](https://openscad.org/) model — the board's depth, the speaker's size, the lean and the height are settings at the top. |
-| [`esp32-p4-3.4c-shell.3mf`](hardware/3d-prints/esp32-p4-3.4c-shell.3mf) | The gauge's **shell** (bezel and can; print it bezel‑down) and its domed **cover** (print it dome‑up). |
+| [`esp32-p4-3.4c-shell.3mf`](hardware/3d-prints/esp32-p4-3.4c-shell.3mf) | The gauge's **shell** (bezel and can) and its domed **cover**. Both load the way they print: the shell back edge down, so the bezel's face is a smooth top surface with no plate texture — turn on supports (tree, *on build plate only*) for the glass lip, the one overhang; their marks sit behind the glass's black border. The cover prints dome‑up. |
 | [`esp32-p4-3.4c-stem.3mf`](hardware/3d-prints/esp32-p4-3.4c-stem.3mf) | The **base, stem and collar**, in one piece — print it standing up, no supports. PETG rather than PLA: the Micra's top gets warm (ASA can warp on the solid base without a heated chamber). |
 | [`esp32-p4-3.4c-fit-gauge.3mf`](hardware/3d-prints/esp32-p4-3.4c-fit-gauge.3mf) | A 4 mm slice of the case front — print it first (about 10 minutes) to check how the glass fits. |
 | [`tondo-wiring-gasket.3mf`](hardware/3d-prints/tondo-wiring-gasket.3mf) | Optional **wiring gasket** (designed for Apollo 2) — spaces the Micra's cover so the wiring can run underneath it. |

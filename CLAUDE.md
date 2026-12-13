@@ -573,7 +573,12 @@ the .3mf files are exports of it. Since 2026-12-05 it is the GAUGE design
 a sled-and-legs mount and then a plain pedestal): the display dressed as an
 espresso machine's pressure gauge on a curved stem, standing on the Micra's
 top toward the back. Three parts:
-- `shell` (bezel-down print): 96-flute bezel, can, and a flat "fitting" under
+- `shell` (BACK-EDGE-DOWN print since 2026-12-13 -- owner disliked the plate
+  texture on the face; the export is turned that way, `part == "shell"`
+  rotates it): 96-flute bezel (`bezel_l` 9, its back a 45-deg taper to the
+  can so it needs no support), the glass lip the ONE overhang (2.75 mm
+  ring, ~980 mm2: slicer tree supports, build plate only, marks hidden by
+  the glass border), can, and a flat "fitting" under
   the can (a prism along the case axis, so it prints with no overhang) with
   a 20 mm slot into the stem, open to the back edge so the board slides in
   with its cables plugged (it starts `funnel_l` = 15 ahead of the stem's
@@ -589,7 +594,7 @@ top toward the back. Three parts:
   interference at the locked place (the rim against the can's back edge is
   the other stop). The plug's cable notch is swept by the twist (hidden
   behind the dome). Lugs print on the bed; the grooves' 1.5 mm roofs print
-  fine bezel-down. Wall left behind a groove: 1.65 mm; lip behind it 3 mm.
+  fine either way up. Wall left behind a groove: 1.65 mm; lip behind it 3 mm.
   Behind the plug, an ellipsoid dome with 24 radial vents and the name debossed on the crown.
   No M4 pair any more: Apollo 2's stand and magnet mount no longer fit.
 - `stem` (upright print, no supports): a ROUND flanged base (`base_d` 116,

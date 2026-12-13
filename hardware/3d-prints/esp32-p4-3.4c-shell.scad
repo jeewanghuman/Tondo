@@ -15,7 +15,12 @@
 //           back (cables already plugged in, through the slot in the
 //           fitting) and its glass rests on a thin lip over the glass's black
 //           border (the picture is 87.6 mm across, the glass 115 mm).
-//           Print it bezel-down.
+//           Print it BACK-EDGE-DOWN (the exported file is turned that way),
+//           so the bezel's face is the print's last, smooth top surface and
+//           the plate's texture lands on the hidden back edge. The glass lip
+//           is the one overhang: let the slicer support it from the plate
+//           (tree supports, "on build plate only"); their marks are hidden
+//           behind the glass's black border.
 //   COVER - the domed back: a plug with three lugs that twist-lock into
 //           grooves inside the can (a 30-degree turn, clockwise from behind,
 //           like a jar lid -- no screws), with vents round the crown and the
@@ -64,7 +69,7 @@ spk_fit   = 0.6;
 tilt      = 20;       // the gauge leans back this far, degrees, to face you
 head_h    = 71;       // height of the fitting's flat (under the can) above the machine
 bezel_rise = 3.25;    // how far the bezel stands proud of the can, radially
-bezel_l   = 7;        // bezel depth, front to back
+bezel_l   = 9;        // bezel depth, front to back (its back 45-degree taper included)
 flutes    = 96;       // grooves round the bezel
 dome_h    = 6;        // how far the back domes out behind the can (solid: keep it low)
 name      = "TONDO";  // on the dome's crown ("" for none)
@@ -152,13 +157,15 @@ module bezel_2d() {
 module shell() {
   difference() {
     union() {
-      // fluted bezel, its front edge eased, its back stepping down to the can
+      // fluted bezel, its front edge eased, its back tapering down to the can
+      // at 45 degrees -- so it prints back-edge-down with no overhang
       intersection() {
         linear_extrude(bezel_l) bezel_2d();
         union() {
           cylinder(r1 = r_bezel - 1.2, r2 = r_bezel + 0.01, h = 1.2);
-          translate([0, 0, 1.2]) cylinder(r = r_bezel + 1, h = bezel_l - 2.4);
-          translate([0, 0, bezel_l - 1.2]) cylinder(r1 = r_bezel + 0.01, r2 = r_bezel - 1.2, h = 1.2);
+          translate([0, 0, 1.2]) cylinder(r = r_bezel + 1, h = bezel_l - 1.2 - bezel_rise);
+          translate([0, 0, bezel_l - bezel_rise])
+            cylinder(r1 = r_bezel + 0.01, r2 = r_can, h = bezel_rise);
         }
       }
       linear_extrude(shell_h) can_2d(r_can);
@@ -459,7 +466,7 @@ module assembly() {
   color("Gainsboro", 0.4) translate([-170, -110, -2]) cube([340, 220, 2]);  // the machine's top
 }
 
-if (part == "shell") shell();
+if (part == "shell") translate([0, 0, shell_h]) rotate([180, 0, 0]) shell();   // back edge down
 else if (part == "cover") cover();
 else if (part == "stem" || part == "mount") stem();
 else if (part == "fit" || part == "gauge") fit_slice();
