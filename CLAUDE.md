@@ -583,12 +583,16 @@ top toward the back. Three parts:
   inside face; `back_room` adds depth instead): plug held by 4 radial M2.5,
   an ellipsoid dome with 24 radial vents and the name debossed on the crown.
   No M4 pair any more: Apollo 2's stand and magnet mount no longer fit.
-- `stem` (upright print, no supports): a "drip tray" (rounded rectangle,
-  ~100 x 98 x 17, sized from the speaker: `base_h`/`tray_w`/`tray_front`
-  are derived; 100 wide is the floor) with 6 magnet pockets, a speaker pocket
+- `stem` (upright print, no supports): a ROUND flanged base (`base_d` 116,
+  centred on the stem; `base_h` 17.1 derived from the speaker's depth) --
+  the owner asked for the circle back (2026-12-13) after a rectangular
+  "drip tray" (d750b6a..1a8574e). 6 magnet pockets round the rim (the front
+  pair at 225/315 deg sit wider, clear of the ears), a speaker pocket
   (+ a full-height cross slot for its ears, `spk_ear_*`, and side ribs split
-  around it) in front of the stem open UNDERNEATH (the machine's top closes it) under a
-  grate of 2 mm slots (through over the speaker, 1 mm grooves elsewhere),
+  around it; `spk_cy` = as far forward as a 5 mm wall allows, asserted clear
+  of the bore) open UNDERNEATH (the machine's top closes it) under a
+  "shower screen" of 1.5 mm holes in rings (through over the speaker, 1 mm
+  dimples elsewhere),
   a stem (28 OD, 17 bore = a USB-C plug's diagonal) rising straight then
   bending back `tilt` = 20 deg into an ELLIPTICAL collar (44 x shell_h-2,
   taper 16 so every side stays <= 45 deg once leaning 20) whose top is a
@@ -606,15 +610,16 @@ top toward the back. Three parts:
   manifold test (every edge in exactly 2 triangles, opposite directions).
 Placement: `head_h` (the fitting's flat above the machine) solves the stem's
 first straight run; an assert fires if it goes negative. Top of the bezel
-198 mm above the machine at the defaults (head_h 71 kept when the tray
+198 mm above the machine at the defaults (head_h 71 kept when the base
 dropped to 17 mm, so the stem has a ~16 mm straight run; 56 is the floor,
 183 mm, but the stem then all but vanishes) -- cupboard clearance is the
 owner's call. MEASURED by the owner (2026-12): fit 0.5 good (fit slice
 printed), board 30 deep incl. connectors (`body_depth`). SPEAKER (owner's
 choice, 2026-12-13, from the seller's drawing): a 28 x 31 x 15 cavity
 speaker, ears 43 tip to tip (~11 wide, depth along the box unknown -- hence
-the full-height slot), 160 mm lead (~85 mm left at the fitting); face up,
-lead toward the stem. It replaced the box's 100 x 45 x 30 speaker.
+the full-height slot), 160 mm lead; face up,
+lead toward the stem (~75 mm of lead left at the fitting). It replaced the
+box's 100 x 45 x 30 speaker.
 HEAD DEPTH (owner, 2026-12-13: 51.5 mm was "too deep"): lip 1.6 +
 `body_depth` 30 + `back_room` 1 + the cover's plug `plug_t` 5.5 (inside
 the can; the M2.5s need ~5.5) = a 38.1 can, + the dome (`dome_h` 6 ->
@@ -622,8 +627,8 @@ the can; the M2.5s need ~5.5) = a 38.1 can, + the dome (`dome_h` 6 ->
 face, so no pocket), so every mm of dome is pure depth -- keep it low.
 Still unknown: where the USB-C port sits / which way it faces -- the
 slot + funnel cover any downward plug; a back-facing port needs a
-right-angle cable. Stability: the head leans back over the tray, so
-`tray_back` (50) must stay behind the gauge's weight.
+right-angle cable. Stability: the head leans back over the base, so
+`base_d` must keep the gauge's weight inside it.
 Re-export after changing them: `openscad -D 'part="shell"' -o shell.stl ...`
 (and "cover", "stem", "fit"), then a mesh->3MF step (shell.3mf holds shell +
 cover). Renders: `xvfb-run -a openscad -o x.png` (docs/img/3d-gauge.png and
