@@ -4,8 +4,9 @@
 // The round display is dressed as an espresso machine's pressure gauge: a
 // fluted bezel, a deep can with a domed back, a fitting underneath, and a
 // curved stem rising from a little drip tray that sits on the machine's top.
-// The tray is the speaker's housing -- the board's own speaker (a 100 x 45 x
-// 30 mm box) lies under its grate and plays up through the slots -- and the
+// The tray is the speaker's housing -- a small 28 x 31 x 15 mm cavity
+// speaker with two screw ears lies face-up under its grate and plays up
+// through the slots -- and the
 // stem is the conduit: the USB-C cable, the paddle cable and the speaker's
 // wire all run up inside it, so none of them shows.
 //
@@ -27,8 +28,9 @@
 //           Print it standing up.
 //
 // MEASURED (owner, 2026-12): the glass fit (the fit slice prints well at
-// `fit` = 0.5), the board's depth (30 mm, connectors included) and the
-// speaker (100 x 45 x 30 mm). Print `part = "fit"` first (a 4 mm slice,
+// `fit` = 0.5) and the board's depth (30 mm, connectors included). The
+// speaker is from its seller's drawing: 28 x 31 x 15 mm, 43 mm across the
+// ears, 160 mm of wire. Print `part = "fit"` first (a 4 mm slice,
 // ~10 min) if you change the glass fit.
 //
 // Export:  openscad -D 'part="shell"' -o shell.stl esp32-p4-3.4c-shell.scad
@@ -47,10 +49,12 @@ back_room   = 1.0;    // room behind the tallest connector (body_depth includes 
 
 /* [Speaker] */
 spk_shape = "box";    // "box" (a rectangular speaker) or "round"
-spk_w     = 100.0;    // box: left-right (measured 100)
-spk_h     = 45.0;     // box: front-back -- it lies flat, a big face up (measured 45)
+spk_w     = 28.0;     // box: left-right, across the ears' direction (drawing: 28)
+spk_h     = 31.0;     // box: front-back -- it lies face-up, its wire toward the stem (31)
 spk_d     = 40.0;     // round: frame diameter
-spk_depth = 30.0;     // its height as it lies (measured 30)
+spk_depth = 15.0;     // its height as it lies (drawing: 15)
+spk_ear_l = 43.0;     // tip to tip across the two screw ears (0 = no ears)
+spk_ear_w = 11.0;     // the ears' width, front-back (centred on the box)
 spk_fit   = 0.6;
 
 /* [Look] */
@@ -368,13 +372,18 @@ module stem() {
     stem_path(stem_bore, ext = 2);
     // the speaker's pocket, open underneath
     translate([0, 0, -1]) linear_extrude(base_h - screen_t + 1) speaker_pocket_2d();
+    // ...with a slot for its screw ears, the full height (they can sit at any depth)
+    if (spk_ear_l > 0)
+      translate([0, spk_cy, (base_h - screen_t - 1) / 2])
+        cube([spk_ear_l + 2 * spk_fit, spk_ear_w + 1, base_h - screen_t + 1], center = true);
     // the grate
     translate([0, 0, base_h - screen_t - 0.5]) linear_extrude(screen_t + 1)
       intersection() { grate_2d(); speaker_pocket_2d(1.5); }
     translate([0, 0, base_h - 1]) linear_extrude(2)
       difference() { grate_2d(); speaker_pocket_2d(1.5); }
-    // channels underneath: the speaker's wire to the bore, every cable out the back
-    translate([-4.5, spk_cy, -1]) cube([9, -spk_cy, 7]);
+    // channels underneath: the speaker's wire to the bore (the pocket's height:
+    // the wire leaves the speaker's edge anywhere up its side), every cable out the back
+    translate([-4.5, spk_cy, -1]) cube([9, -spk_cy, base_h - screen_t + 1]);
     hull() {                               // arched where it leaves the base
       translate([-6, 0, -1]) cube([12, tray_back + 1, 1]);
       translate([0, 0, 2]) rotate([-90, 0, 0]) cylinder(r = 6, h = tray_back + 1, $fn = 32);
@@ -385,11 +394,14 @@ module stem() {
       translate([sx * p[0] * (tray_w / 2 - 16), p[1], -0.01])
         cylinder(d = magnet_d, h = magnet_h + 0.01, $fn = 48);
   }
-  // two ribs that pinch the speaker so it doesn't drop out or buzz
+  // ribs that pinch the speaker so it doesn't drop out or buzz: on each side,
+  // in front of and behind the ears' slot
+  rib_gap = spk_ear_l > 0 ? (spk_ear_w + 1) / 2 + 1 : 0;
+  rib_l   = spk_y / 2 - 2 - rib_gap;
   if (spk_shape == "box")
-    for (sx = [-1, 1])
-      translate([sx * spk_x / 2 - 0.4, spk_cy - spk_y / 2 + 3, 1])
-        cube([0.8, spk_y - 6, base_h - screen_t - 2]);
+    for (sx = [-1, 1], sy = [-1, 1])
+      translate([sx * spk_x / 2 - 0.4, spk_cy + sy * (rib_gap + rib_l / 2) - rib_l / 2, 1])
+        cube([0.8, rib_l, base_h - screen_t - 2]);
 }
 
 // ---------------------------------------------------------------- views
@@ -398,7 +410,10 @@ module speaker_dummy() {
   z0 = base_h - screen_t - spk_depth - 0.1;
   translate([0, 0, z0]) linear_extrude(spk_depth) translate([0, spk_cy])
     if (spk_shape == "round") circle(d = spk_d);
-    else square([spk_w, spk_h], center = true);
+    else union() {
+      square([spk_w, spk_h], center = true);
+      if (spk_ear_l > 0) square([spk_ear_l, spk_ear_w], center = true);
+    }
 }
 
 module head_assembly() {

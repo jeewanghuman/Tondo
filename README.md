@@ -235,8 +235,8 @@ The case dresses the round display as an espresso machine's pressure gauge: a
 fluted bezel, a deep can with a domed back, a fitting underneath, and a curved
 stem rising from a little drip tray that sits on the Micra's top, toward the
 back, held by magnets. The gauge leans back 20° so the glass faces you. The
-tray houses the speaker from the board's box, which plays up through the slots
-of its grate. The stem is the conduit: the USB‑C cable, the paddle cable and
+tray houses a small cavity speaker, which plays up through the slots of its
+grate. The stem is the conduit: the USB‑C cable, the paddle cable and
 the speaker's wire all run up inside it, so no cable shows.
 
 ![The gauge case on its stem and drip tray, from the front](docs/img/3d-gauge.png)
@@ -256,11 +256,13 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
 
 > [!NOTE]
 > **Sized from a real unit.** The case is drawn for a board 30 mm deep from
-> the front of the glass to the tips of its connectors, and the speaker from
-> Waveshare's box, 100 × 45 × 30 mm, lying flat; the gauge's head is then
-> about 43 mm deep, bezel to dome. If yours differ, set
-> `body_depth` and `spk_w`, `spk_h`, `spk_depth` at the top of the `.scad`
-> file (or `spk_shape = "round"` and `spk_d`) and export each part
+> the front of the glass to the tips of its connectors; the gauge's head is
+> then about 43 mm deep, bezel to dome. The speaker is a 28 × 31 × 15 mm
+> cavity speaker with two screw ears (43 mm across them) and a 160 mm lead,
+> lying face‑up — check that its plug fits the board's 2‑pin PH2.0 speaker
+> header. If yours differ, set `body_depth` and `spk_w`, `spk_h`,
+> `spk_depth`, `spk_ear_l`, `spk_ear_w` at the top of the `.scad` file (or
+> `spk_shape = "round"` and `spk_d`) and export each part
 > (`openscad -D 'part="shell"' -o shell.stl esp32-p4-3.4c-shell.scad`, and the
 > same with `"cover"` and `"stem"`). The slot under the can runs nearly its
 > whole depth and the collar below it is a funnel into the stem, so the USB‑C
@@ -269,10 +271,10 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
 
 **Putting it together**
 
-1. Turn the tray over. Push the speaker up into its pocket, a big face first;
-   the ribs at its ends hold it, and a dab of hot glue stops a loose one
-   buzzing. Lay its wire along the short channel to the middle and up the
-   stem.
+1. Turn the tray over. Push the speaker up into its pocket, face first, its
+   ears in the cross slot and its wire toward the stem; the ribs at its sides
+   hold it (no screws), and a dab of hot glue stops a loose one buzzing. Lay
+   its wire along the short channel to the middle and up the stem.
 2. Thread the USB‑C cable and the paddle cable up the stem from underneath,
    board end first, and lay them in the channel that leaves the back of the
    tray.
@@ -284,14 +286,14 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
    the 2 screws up through the collar into it.
 5. Stand it on the machine's top, toward the back; the magnets hold it, and the
    machine's top closes the speaker pocket and the channels. The tray is
-   about 111 × 112 mm and 32 mm tall. If the magnets
+   about 100 × 98 mm and 17 mm tall. If the magnets
    don't hold on your machine, fit 10 mm rubber feet in the same pockets.
 
 As drawn, the top of the bezel stands 198 mm above the machine — check that
-against any cupboard above it. The tall speaker sets most of that; `tilt`
-changes the lean, and `head_h` can come down by under 1 mm before the stem
-has no straight run left. If the speaker's wire doesn't
-reach the board's speaker header, add a PH2.0 extension.
+against any cupboard above it. `tilt` changes the lean, and `head_h` can come
+down by about 15 mm (to 183 mm) before the stem has no straight run left. The
+speaker's 160 mm lead has about 85 mm to spare once it reaches the head; if it
+doesn't reach the board's speaker header, add a PH2.0 extension.
 
 This [short video](https://youtube.com/shorts/Ea0IaJ7hjvQ) shows how the
 wiring gasket fits on the machine (with upstream's rectangular display and its

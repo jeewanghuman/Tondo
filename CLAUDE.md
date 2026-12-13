@@ -584,9 +584,10 @@ top toward the back. Three parts:
   an ellipsoid dome with 24 radial vents and the name debossed on the crown.
   No M4 pair any more: Apollo 2's stand and magnet mount no longer fit.
 - `stem` (upright print, no supports): a "drip tray" (rounded rectangle,
-  ~111 x 112 x 32, sized from the speaker: `base_h`/`tray_w`/`tray_front`
-  are derived) with 6 magnet pockets behind the speaker, a speaker pocket in
-  front of the stem open UNDERNEATH (the machine's top closes it) under a
+  ~100 x 98 x 17, sized from the speaker: `base_h`/`tray_w`/`tray_front`
+  are derived; 100 wide is the floor) with 6 magnet pockets, a speaker pocket
+  (+ a full-height cross slot for its ears, `spk_ear_*`, and side ribs split
+  around it) in front of the stem open UNDERNEATH (the machine's top closes it) under a
   grate of 2 mm slots (through over the speaker, 1 mm grooves elsewhere),
   a stem (28 OD, 17 bore = a USB-C plug's diagonal) rising straight then
   bending back `tilt` = 20 deg into an ELLIPTICAL collar (44 x shell_h-2,
@@ -595,7 +596,8 @@ top toward the back. Three parts:
   anywhere along the slot drops into the stem; 2 x M3x12 up through the collar into
   the fitting, through two 7 mm bosses (1.2 high, chamfered) on the collar's
   top that drop into the fitting's sockets and locate the head (`key_*`;
-  ~5.6 mm of thread left in the shell). Channels underneath: speaker -> bore, bore -> an arched exit
+  ~5.6 mm of thread left in the shell). Channels underneath: speaker -> bore (pocket height: the
+  lead may leave the box anywhere up its side), bore -> an arched exit
   at the back. Every cable runs inside the stem. The stem's path is two
   cylinders + ONE rotate_extrude bend meeting in identical 64-gon circles
   (same plane, same vertices); the old chain of hull()ed thin discs met
@@ -604,10 +606,15 @@ top toward the back. Three parts:
   manifold test (every edge in exactly 2 triangles, opposite directions).
 Placement: `head_h` (the fitting's flat above the machine) solves the stem's
 first straight run; an assert fires if it goes negative. Top of the bezel
-198 mm above the machine at the defaults (the 30 mm speaker sets the tray
-height) -- cupboard clearance is the owner's call. MEASURED by the owner
-(2026-12): fit 0.5 good (fit slice printed), board 30 deep incl.
-connectors (`body_depth`), speaker 100 x 45 x 30 lying flat (`spk_*`).
+198 mm above the machine at the defaults (head_h 71 kept when the tray
+dropped to 17 mm, so the stem has a ~16 mm straight run; 56 is the floor,
+183 mm, but the stem then all but vanishes) -- cupboard clearance is the
+owner's call. MEASURED by the owner (2026-12): fit 0.5 good (fit slice
+printed), board 30 deep incl. connectors (`body_depth`). SPEAKER (owner's
+choice, 2026-12-13, from the seller's drawing): a 28 x 31 x 15 cavity
+speaker, ears 43 tip to tip (~11 wide, depth along the box unknown -- hence
+the full-height slot), 160 mm lead (~85 mm left at the fitting); face up,
+lead toward the stem. It replaced the box's 100 x 45 x 30 speaker.
 HEAD DEPTH (owner, 2026-12-13: 51.5 mm was "too deep"): lip 1.6 +
 `body_depth` 30 + `back_room` 1 + the cover's plug `plug_t` 5.5 (inside
 the can; the M2.5s need ~5.5) = a 38.1 can, + the dome (`dome_h` 6 ->
