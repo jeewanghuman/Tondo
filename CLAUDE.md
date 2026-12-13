@@ -580,8 +580,17 @@ top toward the back. Three parts:
   axis, ~5 mm behind the glass), and 2 x M3 countersunk clearance holes down from the can, each through a 7.4 mm
   socket 1.4 deep (the locating key). Glass on a 2.5 mm lip.
 - `cover` (dome-up print, inside face on the bed -- so NO pocket on the
-  inside face; `back_room` adds depth instead): plug held by 4 radial M2.5,
-  an ellipsoid dome with 24 radial vents and the name debossed on the crown.
+  inside face; `back_room` adds depth instead): plug held by a TWIST-LOCK,
+  no screws (owner disliked the 4 radial M2.5s in the can's side,
+  2026-12-13): 3 lugs (`lug_*`, 2 thick, 1.2 proud, 16 deg) at the plug's
+  inner end drop down channels in the can wall `lug_twist` = 30 deg round
+  and turn clockwise-from-behind along grooves whose back face clears the
+  lug by 0.5, then steps down over 6 deg to `lug_squeeze` 0.1 of
+  interference at the locked place (the rim against the can's back edge is
+  the other stop). The plug's cable notch is swept by the twist (hidden
+  behind the dome). Lugs print on the bed; the grooves' 1.5 mm roofs print
+  fine bezel-down. Wall left behind a groove: 1.65 mm; lip behind it 3 mm.
+  Behind the plug, an ellipsoid dome with 24 radial vents and the name debossed on the crown.
   No M4 pair any more: Apollo 2's stand and magnet mount no longer fit.
 - `stem` (upright print, no supports): a ROUND flanged base (`base_d` 116,
   centred on the stem; `base_h` 17.1 derived from the speaker's depth) --
@@ -625,7 +634,7 @@ lead toward the stem (~75 mm of lead left at the fitting). It replaced the
 box's 100 x 45 x 30 speaker.
 HEAD DEPTH (owner, 2026-12-13: 51.5 mm was "too deep"): lip 1.6 +
 `body_depth` 30 + `back_room` 1 + the cover's plug `plug_t` 5.5 (inside
-the can; the M2.5s need ~5.5) = a 38.1 can, + the dome (`dome_h` 6 ->
+the can; the twist-lock's 2 mm lugs + a 3 mm lip) = a 38.1 can, + the dome (`dome_h` 6 ->
 ~5 mm) = ~43 mm. The cover is SOLID (it prints dome-up on its inside
 face, so no pocket), so every mm of dome is pure depth -- keep it low.
 Still unknown: where the USB-C port sits / which way it faces -- the

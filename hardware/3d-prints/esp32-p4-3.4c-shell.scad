@@ -10,14 +10,16 @@
 // stem is the conduit: the USB-C cable, the paddle cable and the speaker's
 // wire all run up inside it, so none of them shows.
 //
-// Three printed parts, 4 x M2.5x6 + 2 x M3x16 countersunk screws, 6 x 10x3 mm magnets:
+// Three printed parts, 2 x M3x16 countersunk screws, 6 x 10x3 mm magnets:
 //   SHELL - the gauge's front: bezel and can. The board drops in from the
 //           back (cables already plugged in, through the slot in the
 //           fitting) and its glass rests on a thin lip over the glass's black
 //           border (the picture is 87.6 mm across, the glass 115 mm).
 //           Print it bezel-down.
-//   COVER - the domed back: a plug held by 4 radial M2.5 screws through the
-//           can, with vents round the crown and the name on it.
+//   COVER - the domed back: a plug with three lugs that twist-lock into
+//           grooves inside the can (a 30-degree turn, clockwise from behind,
+//           like a jar lid -- no screws), with vents round the crown and the
+//           name on it.
 //           Print it dome-up.
 //   STEM  - base, stem and the fitting's collar in one piece. Two bosses on
 //           the collar drop into sockets in the flat under the can, which
@@ -77,13 +79,18 @@ fit   = 0.5;   // diametral clearance around the glass (0.25 mm a side)
 wall  = 3.0;   // can wall
 lip   = 2.5;   // how far the front lip overlaps the glass edge
 lip_t = 1.6;   // front lip thickness
-plug_t = 5.5;  // the cover's plug (the depth it sits inside the can; holds the M2.5s)
+plug_t = 5.5;  // the cover's plug (the depth it sits inside the can; its lugs lock behind
+               //   a 2 mm lip at the can's back edge)
 plug_fit = 0.3;
 chin_w = 20;   // the slot down into the stem: the USB-C plug + the other wires
 funnel_l = 14; // the slot reaches this far ahead of the stem's axis (and back to the
                //   can's back edge); the collar's funnel matches it
-m25_clear = 2.9;  // M2.5 clearance in the can wall
-m25_pilot = 2.3;  // M2.5 pilot in the cover's rim
+lug_t     = 2.0;  // the cover's twist-lock: three lugs this thick (front-back)...
+lug_r     = 1.2;  //   ...standing this proud of the plug...
+lug_w     = 16;   //   ...this many degrees wide
+lug_twist = 30;   // degrees from where the lugs drop in to where they lock
+lug_squeeze = 0.1; // how hard the last few degrees pull the cover home (sand the
+                  //   grooves' back faces if it won't turn; raise it if it's loose)
 m3_clear  = 3.4;
 m3_pilot  = 2.5;
 key_d     = 7.0;  // locating key: a boss round each collar screw...
@@ -110,8 +117,8 @@ r_can   = od / 2;
 r_bezel = r_can + bezel_rise;
 shell_h = lip_t + body_depth + back_room + plug_t;   // cover plug flush with the back edge
 plug_d  = bore - plug_fit;
-screw_z = shell_h - plug_t / 2;            // radial cover screws
-screw_angles = [45, 135, 225, 315];        // clear of the fitting at 270
+lug_angles = [90, 210, 330];               // clear of the slot at 270 as they twist
+lug_z0  = shell_h - plug_t;                // the lugs' front face, in the can
 // the fitting: a flat under the can, flush with the bezel's bottom, 44 wide
 fit_w   = 44;
 r_flat  = r_bezel;
@@ -164,11 +171,8 @@ module shell() {
     // the slot down into the stem, open to the back edge so the board slides
     // in with its cables plugged
     translate([-chin_w / 2, -r_flat - 1, chin_z0]) cube([chin_w, r_flat - r_can + wall + 3, shell_h]);
-    // radial cover screws, heads let in
-    for (a = screw_angles) rotate([0, 0, a]) translate([0, 0, screw_z]) rotate([0, 90, 0]) {
-      cylinder(d = m25_clear, h = r_bezel + 1);
-      translate([0, 0, r_can - 0.8]) cylinder(d = 5.2, h = 3);
-    }
+    // the cover's twist-lock: no screws show
+    for (a = lug_angles) bayonet_cut(a);
     // the stem's two M3s go DOWN from inside the can, through the fitting,
     // into the collar -- so nothing shows outside. Each passes through a
     // socket under the fitting that takes the collar's locating boss; its
@@ -182,6 +186,34 @@ module shell() {
         translate([0, 0, m3_head_z - 0.01]) cylinder(d = m3_head_d, h = 12, $fn = 32);
       }
   }
+}
+
+// The twist-lock in the can's wall, for the lug that locks at angle `a`
+// (viewed from behind, the cover turns clockwise to lock, like a jar lid):
+// a channel down from the back edge where the lug drops in, `lug_twist`
+// round from its locked place, and a groove the lug turns along. The
+// groove's back face (the lip that holds the cover) sits clear of the lug
+// until the last few degrees, then steps down to `lug_squeeze` short of
+// it, which pulls the cover's rim tight against the can.
+groove_r0 = bore / 2 - 1;
+groove_dr = (plug_d / 2 + lug_r + 0.3) - groove_r0;   // into the wall, 0.3 past the lug
+module groove_arc(a0, a1, z0, z1) {
+  rotate([0, 0, a0]) rotate_extrude(angle = a1 - a0, $fn = 360)
+    translate([groove_r0, z0]) square([groove_dr, z1 - z0]);
+}
+module bayonet_cut(a) {
+  zf = lug_z0 - 0.6;                       // generous in front: the rim is the stop
+  zl = lug_z0 + lug_t;                     // the lug's back face, cover home
+  ramp = 6;
+  // the channel the lug drops down
+  groove_arc(a + lug_twist - lug_w / 2 - 1, a + lug_twist + lug_w / 2 + 1, zf, shell_h + 1);
+  // the free run: 0.5 clear behind the lug
+  groove_arc(a + lug_w / 2 + ramp, a + lug_twist, zf, zl + 0.5);
+  // the ramp, in 1-degree steps, down to the locked place
+  for (i = [0 : ramp - 1])
+    groove_arc(a + lug_w / 2 + i, a + lug_w / 2 + i + 1.01, zf,
+               zl - lug_squeeze + (0.5 + lug_squeeze) * (i + 1) / ramp);
+  groove_arc(a - lug_w / 2 - 1, a + lug_w / 2 + 0.01, zf, zl - lug_squeeze);
 }
 
 // The cover in its INSTALLED orientation, which is also how it prints: z = 0
@@ -200,13 +232,15 @@ module cover_installed() {
     union() {
       cylinder(d = plug_d, h = plug_t);
       translate([0, 0, plug_t]) dome_solid();
+      // the twist-lock's lugs, at the plug's inner end (they print on the bed)
+      for (a = lug_angles) rotate([0, 0, a - lug_w / 2])
+        rotate_extrude(angle = lug_w, $fn = 360) translate([plug_d / 2 - 1, 0]) square([lug_r + 1, lug_t]);
     }
-    // the slot continues through the plug's rim
-    translate([-chin_w / 2, -plug_d / 2 - 1, -1]) cube([chin_w, 9, plug_t + 0.5]);
-    // radial M2.5 pilots for the can's screws
-    for (a = screw_angles)
-      rotate([0, 0, a]) translate([plug_d / 2 - 9, 0, screw_z - (shell_h - plug_t)])
-        rotate([0, 90, 0]) cylinder(d = m25_pilot, h = 10, $fn = 24);
+    // the slot continues through the plug's rim -- widened by the twist, so
+    // the plug clears cables lying in the slot while it turns (hidden behind
+    // the dome)
+    hull() for (t = [0, -lug_twist]) rotate([0, 0, t])
+      translate([-chin_w / 2, -plug_d / 2 - 1, -1]) cube([chin_w, 9, plug_t + 0.5]);
     // vents: a ring of radial slots round the crown
     for (i = [0 : 23]) rotate([0, 0, i * 15 + 7.5])
       hull() for (r = [27, 41]) translate([r, 0, -1]) cylinder(d = 2.6, h = crown_z + 2, $fn = 16);

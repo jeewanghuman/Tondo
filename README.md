@@ -285,8 +285,11 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
    (a 2 mm hex key, or a short screwdriver). Their heads sit flush in the
    can's floor and the board hides them, so no screw shows on the stem.
 4. Plug all three cables into the board and slide it into the shell from
-   behind, the cables folding into the slot. Press the cover in and fit its
-   4 screws.
+   behind, the cables folding into the slot. The cover twist‑locks, with no
+   screws: hold it with the name turned a twelfth of a turn anticlockwise
+   (seen from behind), push it in until its rim meets the can, and turn it
+   clockwise until the name is level — it tightens over the last few
+   degrees. Turn it back the same way to open the case.
 5. Stand it on the machine's top, toward the back; the magnets hold it, and the
    machine's top closes the speaker pocket and the channels. The base is
    116 mm across and 17 mm tall. If the magnets
@@ -304,8 +307,6 @@ magnet mount).
 
 Fasteners:
 
-- **Case**: 4 × **M2.5×6 mm** screws through the side of the can into the
-  cover.
 - **Case to stem**: 2 × **M3×16 mm countersunk** (flat‑head) screws, down
   from inside the can into the collar.
 - **Base**: 6 × **10 mm × 3 mm** neodymium disc magnets.
