@@ -234,7 +234,9 @@ round glass. Power, clock and pin details live in
 The case dresses the round display as an espresso machine's pressure gauge: a
 fluted bezel, a deep can with a domed back, a fitting underneath, and a curved
 stem rising from a round flanged base that sits on the Micra's top, toward
-the back, held by magnets. The gauge leans back 20° so the glass faces you.
+the back, held by magnets. The can and the base's rim carry a diamond knurl,
+like a machine's knob or a tamper's grip; it prints without supports
+(`knurl_d = 0` in the `.scad` gives a plain finish). The gauge leans back 20° so the glass faces you.
 The base houses a small cavity speaker, which plays up through rings of holes
 laid out like a group head's shower screen. The stem is the conduit: the USB‑C cable, the paddle cable and
 the speaker's wire all run up inside it, so no cable shows.

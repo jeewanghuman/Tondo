@@ -576,7 +576,14 @@ top toward the back. Three parts:
 - `shell` (BACK-EDGE-DOWN print since 2026-12-13 -- owner disliked the plate
   texture on the face; the export is turned that way, `part == "shell"`
   rotates it): 96-flute bezel (`bezel_l` 9, its back a 45-deg taper to the
-  can so it needs no support), the glass lip the ONE overhang (2.75 mm
+  can so it needs no support), a DIAMOND KNURL round the can (owner found
+  the plain outside dull, 2026-12-13: `knurl_cut()`, a polyhedron of
+  45-deg grooves, 96 round like the flutes, `knurl_d` 0.9 deep, faces ~33
+  deg off the wall so it prints unsupported; it fades out over its last
+  half-diamond, stops 1.5 mm behind the bezel and 2 mm short of the
+  twist-lock grooves (the wall over them keeps 1.65 mm), and spans -40..220
+  deg, clear of where the can flares into the fitting -- the same knurl
+  goes round the base's straight rim), the glass lip the ONE overhang (2.75 mm
   ring, ~980 mm2: slicer tree supports, build plate only, marks hidden by
   the glass border), can, and a flat "fitting" under
   the can (a prism along the case axis, so it prints with no overhang) with

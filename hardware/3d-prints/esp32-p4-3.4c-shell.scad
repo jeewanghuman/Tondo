@@ -2,7 +2,7 @@
 // (round, 800x800), for the top of a La Marzocco Micra, toward the back.
 //
 // The round display is dressed as an espresso machine's pressure gauge: a
-// fluted bezel, a deep can with a domed back, a fitting underneath, and a
+// fluted bezel, a deep can (diamond-knurled, like the base's rim) with a domed back, a fitting underneath, and a
 // curved stem rising from a flanged base that sits on the machine's top. The
 // base doubles as the speaker's housing -- a small 28 x 31 x 15 mm cavity
 // speaker with two screw ears lies face-up inside it and plays up through a
@@ -76,6 +76,8 @@ head_h    = 71;       // height of the fitting's flat (under the can) above the 
 bezel_rise = 3.25;    // how far the bezel stands proud of the can, radially
 bezel_l   = 9;        // bezel depth, front to back (its back 45-degree taper included)
 flutes    = 96;       // grooves round the bezel
+knurl_d   = 0.9;      // the diamond knurl round the can and the base's rim: depth
+                      // (0 = plain); its diamonds line up with the bezel's flutes
 dome_h    = 6;        // how far the back domes out behind the can (solid: keep it low)
 name      = "TONDO";  // on the dome's crown ("" for none)
 base_d    = 116;      // the flanged base, centred on the stem (the head leans back
@@ -150,6 +152,78 @@ m3_csk    = (m3_head_d - m3_clear) / 2;    // its 90-degree seat's depth
 // lowest point over the head, so nothing stands proud into the board's room
 m3_head_z = r_flat - sqrt(pow(bore / 2, 2) - pow(fit_screw_x - m3_head_d / 2, 2)) - 0.1;
 
+// ---------------------------------------------------------------- knurl
+//
+// A diamond knurl cut into a cylinder's outside, like a machine's knob or a
+// tamper's grip: two sets of 45-degree grooves, `n` round the full circle,
+// leaving square-based pyramids whose tips are the cylinder's own surface.
+// The pattern fades out over its outer half-diamond (top, bottom and, for a
+// sector, both ends), so it blends into the plain surface with no step.
+// The grooves' faces lean ~33 degrees from the wall, so a vertical wall
+// prints it with no support.
+//
+// knurl_cut() is the solid to SUBTRACT: the band of material outside the
+// knurled surface, between radius r - depth and r + 1. Keep that annulus
+// clear of anything else on the part.
+function knurl_r(r, depth, i, j, edge) =
+  (i + j) % 2 != 0 || edge ? r + 0.05 : r - depth;    // tip : groove crossing
+
+module knurl_solid(r, z0, z1, n, depth, a0, a1) {
+  full = a1 - a0 >= 360;
+  da   = 180 / n;                          // a half-diamond, in degrees
+  hz   = PI * r / n;                       // ...and in mm (the grooves run at 45)
+  K    = floor((z1 - z0) / hz);
+  zb   = (z0 + z1) / 2 - K * hz / 2;
+  i0   = full ? 0 : ceil(a0 / da);
+  i1   = full ? 2 * n : floor(a1 / da);
+  M    = i1 - i0;                          // columns: M (wrapping) or M + 1
+  C    = full ? M : M + 1;
+  ri   = r - depth - 0.5;
+  // outer points, then inner, row by row
+  pts = [for (o = [0, 1], j = [0 : K], c = [0 : C - 1])
+           let(i = i0 + c, a = i * da,
+               edge = j == 0 || j == K || (!full && (c == 0 || c == C - 1)),
+               rr = o == 0 ? knurl_r(r, depth, i + 2 * n, j, edge) : ri)
+           [rr * cos(a), rr * sin(a), zb + j * hz]];
+  function P(c, j) = j * C + (c % C);
+  function Q(c, j) = (K + 1) * C + j * C + (c % C);
+  cs = M;                                  // cells across
+  faces = concat(
+    // outer: split each cell along the diagonal joining its groove crossings
+    [for (c = [0 : cs - 1], j = [0 : K - 1], t = [0, 1])
+       let(A = P(c, j), B = P(c, j + 1), Cc = P(c + 1, j + 1), D = P(c + 1, j),
+           even = (i0 + c + 2 * n + j) % 2 == 0)
+       even ? (t == 0 ? [A, B, Cc] : [A, Cc, D]) : (t == 0 ? [A, B, D] : [B, Cc, D])],
+    // inner
+    [for (c = [0 : cs - 1], j = [0 : K - 1])
+       [Q(c, j), Q(c + 1, j), Q(c + 1, j + 1), Q(c, j + 1)]],
+    // bottom and top
+    [for (c = [0 : cs - 1]) [P(c, 0), P(c + 1, 0), Q(c + 1, 0), Q(c, 0)]],
+    [for (c = [0 : cs - 1]) [P(c, K), Q(c, K), Q(c + 1, K), P(c + 1, K)]],
+    // the sector's two ends
+    full ? [] : [for (j = [0 : K - 1]) [P(0, j), Q(0, j), Q(0, j + 1), P(0, j + 1)]],
+    full ? [] : [for (j = [0 : K - 1]) [P(C - 1, j), P(C - 1, j + 1), Q(C - 1, j + 1), Q(C - 1, j)]]);
+  polyhedron(points = pts, faces = faces, convexity = 6);
+}
+
+module knurl_cut(r, z0, z1, n, depth, a0 = 0, a1 = 360) {
+  if (depth > 0) {
+    full = a1 - a0 >= 360;
+    da = 180 / n;
+    hz = PI * r / n;
+    K  = floor((z1 - z0) / hz);
+    zb = (z0 + z1) / 2 - K * hz / 2;
+    b0 = full ? 0 : ceil(a0 / da) * da + 0.05;
+    b1 = full ? 360 : floor(a1 / da) * da - 0.05;
+    difference() {
+      translate([0, 0, zb + 0.01]) rotate([0, 0, b0])
+        rotate_extrude(angle = b1 - b0, $fn = 2 * n)
+          translate([r - depth - 0.2, 0]) square([depth + 1.2, K * hz - 0.02]);
+      knurl_solid(r, z0, z1, n, depth, a0, a1);
+    }
+  }
+}
+
 // ---------------------------------------------------------------- the head
 
 // the can's cross-section with the fitting's flat underneath
@@ -194,6 +268,10 @@ module shell() {
     translate([-chin_w / 2, -r_flat - 1, chin_z0]) cube([chin_w, r_flat - r_can + wall + 3, shell_h]);
     // the cover's twist-lock: no screws show
     for (a = lug_angles) bayonet_cut(a);
+    // the knurl round the can: between the bezel and the twist-lock's
+    // grooves (so the wall over them keeps its 1.65 mm), and round the top,
+    // stopping short of where the can flares into the fitting
+    knurl_cut(r_can, bezel_l + 1.5, lug_z0 - 2, flutes, knurl_d, -40, 220);
     // the stem's two M3s go DOWN from inside the can, through the fitting,
     // into the collar -- so nothing shows outside. Each passes through a
     // socket under the fitting that takes the collar's locating boss; its
@@ -440,6 +518,8 @@ module stem() {
       translate([-6, 0, -1]) cube([12, r_base + 1, 1]);
       translate([0, 0, 2]) rotate([-90, 0, 0]) cylinder(r = 6, h = r_base + 1, $fn = 32);
     }
+    // the knurl round the rim, on its straight side under the rounded edge
+    knurl_cut(r_base, 0.6, base_h - edge_r - 0.4, round(2 * PI * r_base / (2 * PI * r_can / flutes)), knurl_d);
     // magnets round the rim; the front pair sit wider, clear of the speaker's ears
     for (m = [[0, 13], [60, 13], [120, 13], [180, 13], [225, 10], [315, 10]])
       rotate([0, 0, m[0]]) translate([r_base - m[1], 0, -0.01])
