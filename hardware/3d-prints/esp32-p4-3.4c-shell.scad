@@ -10,7 +10,7 @@
 // stem is the conduit: the USB-C cable, the paddle cable and the speaker's
 // wire all run up inside it, so none of them shows.
 //
-// Three printed parts, 4 x M2.5x6 + 2 x M3x12 screws, 6 x 10x3 mm magnets:
+// Three printed parts, 4 x M2.5x6 + 2 x M3x16 countersunk screws, 6 x 10x3 mm magnets:
 //   SHELL - the gauge's front: bezel and can. The board drops in from the
 //           back (cables already plugged in, through the slot in the
 //           fitting) and its glass rests on a thin lip over the glass's black
@@ -21,7 +21,8 @@
 //           Print it dome-up.
 //   STEM  - base, stem and the fitting's collar in one piece. Two bosses on
 //           the collar drop into sockets in the flat under the can, which
-//           locates the head; two M3 screws come up through them, and the
+//           locates the head; two countersunk M3s come DOWN through them from
+//           inside the can (before the board goes in), so no screw shows; the
 //           collar's funnel takes the cables from anywhere along the slot
 //           down into the stem. The speaker pushes up into a pocket in the
 //           base; the machine's top closes it, and the channels underneath.
@@ -117,6 +118,11 @@ r_flat  = r_bezel;
 fit_zc  = shell_h / 2;                     // the stem's axis, front-to-back
 chin_z0 = fit_zc - funnel_l;               // where the slot starts
 fit_screw_x = 17;                          // the two M3s, either side of the stem
+m3_head_d = 7.2;                           // M3 countersunk head (6.72 max) + clearance
+m3_csk    = (m3_head_d - m3_clear) / 2;    // its 90-degree seat's depth
+// the head's top, measured up from the fitting's flat: just under the bore's
+// lowest point over the head, so nothing stands proud into the board's room
+m3_head_z = r_flat - sqrt(pow(bore / 2, 2) - pow(fit_screw_x - m3_head_d / 2, 2)) - 0.1;
 
 // ---------------------------------------------------------------- the head
 
@@ -163,12 +169,17 @@ module shell() {
       cylinder(d = m25_clear, h = r_bezel + 1);
       translate([0, 0, r_can - 0.8]) cylinder(d = 5.2, h = 3);
     }
-    // the stem's two M3s thread up into the fitting, each pilot at the
-    // bottom of a socket that takes the collar's locating boss
+    // the stem's two M3s go DOWN from inside the can, through the fitting,
+    // into the collar -- so nothing shows outside. Each passes through a
+    // socket under the fitting that takes the collar's locating boss; its
+    // countersunk head sits just below the bore's lowest point over it, so
+    // the board slides in over it.
     for (sx = [-1, 1])
       translate([sx * fit_screw_x, -r_flat - 0.01, fit_zc]) rotate([-90, 0, 0]) {
-        cylinder(d = m3_pilot, h = 7.5, $fn = 24);
+        cylinder(d = m3_clear, h = r_flat, $fn = 24);
         cylinder(d = key_d + key_fit, h = key_h + 0.2, $fn = 48);
+        translate([0, 0, m3_head_z - m3_csk]) cylinder(d1 = m3_clear, d2 = m3_head_d, h = m3_csk, $fn = 32);
+        translate([0, 0, m3_head_z - 0.01]) cylinder(d = m3_head_d, h = 12, $fn = 32);
       }
   }
 }
@@ -298,11 +309,10 @@ module collar_local() {
       translate([-chin_w / 2, -funnel_l, -0.01]) cube([chin_w, 2 * funnel_l, 1]);
       translate([0, 0, -collar_h - collar_tap - 0.5]) cylinder(d = stem_bore, h = 0.01, $fn = 64);
     }
-    // the M3s come up from below; their heads sit in seats 5 mm under the flat
-    for (sx = [-1, 1]) translate([sx * fit_screw_x, 0, 0]) {
-      translate([0, 0, -6]) cylinder(d = m3_clear, h = 7 + key_h, $fn = 24);
-      translate([0, 0, -40]) cylinder(d = 6.4, h = 35, $fn = 32);
-    }
+    // pilots for the M3s that come down from inside the can (blind: the
+    // collar's outside stays whole)
+    for (sx = [-1, 1]) translate([sx * fit_screw_x, 0, -10])
+      cylinder(d = m3_pilot, h = 10 + key_h + 0.01, $fn = 24);
   }
 }
 

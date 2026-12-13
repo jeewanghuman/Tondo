@@ -278,12 +278,15 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
 2. Thread the USB‑C cable and the paddle cable up the stem from underneath,
    board end first, and lay them in the channel that leaves the back of the
    base.
-3. Plug all three into the board. Slide the board into the shell from behind,
-   its cables passing down through the slot in the fitting, then press the
-   cover in and fit its 4 screws.
-4. Set the fitting on the collar: the two round bosses on the collar's top
-   drop into sockets under the fitting, which square the gauge up. Then drive
-   the 2 screws up through the collar into it.
+3. Set the empty shell on the collar, all three cables coming up through the
+   slot in the fitting: the two round bosses on the collar's top drop into
+   sockets under the fitting, which square the gauge up. From inside the can,
+   drive the 2 countersunk screws down through the fitting into the collar
+   (a 2 mm hex key, or a short screwdriver). Their heads sit flush in the
+   can's floor and the board hides them, so no screw shows on the stem.
+4. Plug all three cables into the board and slide it into the shell from
+   behind, the cables folding into the slot. Press the cover in and fit its
+   4 screws.
 5. Stand it on the machine's top, toward the back; the magnets hold it, and the
    machine's top closes the speaker pocket and the channels. The base is
    116 mm across and 17 mm tall. If the magnets
@@ -303,8 +306,8 @@ Fasteners:
 
 - **Case**: 4 × **M2.5×6 mm** screws through the side of the can into the
   cover.
-- **Case to stem**: 2 × **M3×12 mm** screws up through the collar into the
-  fitting.
+- **Case to stem**: 2 × **M3×16 mm countersunk** (flat‑head) screws, down
+  from inside the can into the collar.
 - **Base**: 6 × **10 mm × 3 mm** neodymium disc magnets.
 
 ---

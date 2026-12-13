@@ -577,7 +577,7 @@ top toward the back. Three parts:
   the can (a prism along the case axis, so it prints with no overhang) with
   a 20 mm slot into the stem, open to the back edge so the board slides in
   with its cables plugged (it starts `funnel_l` = 15 ahead of the stem's
-  axis, ~5 mm behind the glass), and 2 x M3 pilots, each at the bottom of a 7.4 mm
+  axis, ~5 mm behind the glass), and 2 x M3 countersunk clearance holes down from the can, each through a 7.4 mm
   socket 1.4 deep (the locating key). Glass on a 2.5 mm lip.
 - `cover` (dome-up print, inside face on the bed -- so NO pocket on the
   inside face; `back_room` adds depth instead): plug held by 4 radial M2.5,
@@ -597,10 +597,13 @@ top toward the back. Three parts:
   bending back `tilt` = 20 deg into an ELLIPTICAL collar (44 x shell_h-2,
   taper 16 so every side stays <= 45 deg once leaning 20) whose top is a
   FUNNEL from the shell's slot footprint into the bore -- a plug hanging
-  anywhere along the slot drops into the stem; 2 x M3x12 up through the collar into
-  the fitting, through two 7 mm bosses (1.2 high, chamfered) on the collar's
+  anywhere along the slot drops into the stem; 2 x M3x16 COUNTERSUNK DOWN from inside
+  the empty can (before the board goes in; heads `m3_head_z` just under the
+  bore's lowest point over them) into blind pilots in the collar -- no
+  screw hole shows outside (owner disliked the old from-below seats breaking
+  out of the collar's sides, 2026-12-13) -- through two 7 mm bosses (1.2 high, chamfered) on the collar's
   top that drop into the fitting's sockets and locate the head (`key_*`;
-  ~5.6 mm of thread left in the shell). Channels underneath: speaker -> bore (pocket height: the
+  ~8 mm of thread in the collar). Channels underneath: speaker -> bore (pocket height: the
   lead may leave the box anywhere up its side), bore -> an arched exit
   at the back. Every cable runs inside the stem. The stem's path is two
   cylinders + ONE rotate_extrude bend meeting in identical 64-gon circles
