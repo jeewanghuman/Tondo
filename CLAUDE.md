@@ -597,6 +597,20 @@ top toward the back. Three parts:
   fine either way up. Wall left behind a groove: 1.65 mm; lip behind it 3 mm.
   Behind the plug, an ellipsoid dome with 24 radial vents and the name debossed on the crown.
   No M4 pair any more: Apollo 2's stand and magnet mount no longer fit.
+- `springs` (flat print, ring down; owner asked for springs to keep the
+  display gripped, 2026-12-13): a LOOSE part between the cover's inside
+  face and the board's back plate -- it can't be on the cover (the cover
+  prints on its inside face, so anything sticking out of it would be under
+  the bed). A ring (r 7..15, `hub_t` 1.6) + 3 arms rising at 45 deg along
+  CHORDS of `spring_r` 11 (not radially, so the part stays within 15 mm
+  of the centre; pads at r 8..14). Owner's photo of the board's back: a
+  flat rectangular plate over the middle (label sticker), the USB-A port
+  ~16 mm below centre, the 40-pin header ~22 mm right -- so the pads land
+  on the plate whichever way the part turns. Measured: glass front to that
+  plate 15 mm (`board_back`) -> 16 mm gap to the cover face;
+  `spring_preload` 1.5. Arm `spring_t` 1.4 x 6 wide x ~22.5 long, PETG:
+  ~1.45 N/mm vertical each (beam theory, 45 deg), ~6.5 N for all three.
+  Arms clear each other by ~3.9 mm.
 - `stem` (upright print, no supports): a ROUND flanged base (`base_d` 116,
   centred on the stem; `base_h` 17.1 derived from the speaker's depth) --
   the owner asked for the circle back (2026-12-13) after a rectangular

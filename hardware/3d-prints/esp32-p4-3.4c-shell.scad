@@ -10,7 +10,7 @@
 // stem is the conduit: the USB-C cable, the paddle cable and the speaker's
 // wire all run up inside it, so none of them shows.
 //
-// Three printed parts, 2 x M3x16 countersunk screws, 6 x 10x3 mm magnets:
+// Four printed parts, 2 x M3x16 countersunk screws, 6 x 10x3 mm magnets:
 //   SHELL - the gauge's front: bezel and can. The board drops in from the
 //           back (cables already plugged in, through the slot in the
 //           fitting) and its glass rests on a thin lip over the glass's black
@@ -26,6 +26,9 @@
 //           like a jar lid -- no screws), with vents round the crown and the
 //           name on it.
 //           Print it dome-up.
+//   SPRINGS - a small loose ring with three 45-degree spring arms that sits
+//           between the cover and the board's back plate and holds the glass
+//           against the lip once the cover locks. Print it flat.
 //   STEM  - base, stem and the fitting's collar in one piece. Two bosses on
 //           the collar drop into sockets in the flat under the can, which
 //           locates the head; two countersunk M3s come DOWN through them from
@@ -54,6 +57,8 @@ glass_d     = 115.0;  // glass diameter (Waveshare: 115 x 115 mm outline)
 body_depth  = 30.0;   // front of the glass to the deepest point at the back
                       //   (connectors included; measured 30)
 back_room   = 1.0;    // room behind the tallest connector (body_depth includes it)
+board_back  = 15.0;   // front of the glass to the flat plate on the board's back
+                      //   (measured 15), where the springs press
 
 /* [Speaker] */
 spk_shape = "box";    // "box" (a rectangular speaker) or "round"
@@ -103,6 +108,15 @@ key_h     = 1.2;  //   ...standing this proud of the collar
 key_fit   = 0.4;  //   diametral clearance in its socket in the fitting
 magnet_d  = 10.3;
 magnet_h  = 3.2;
+
+/* [Springs] */
+spring_preload = 1.5; // how far the cover squashes each spring when it locks
+spring_t  = 1.4;      // arm thickness: ~2 N per arm at 1.5 mm (stiffness goes as t^3)
+spring_w  = 6;        // arm width, and the pad's diameter
+spring_r  = 11;       // the arms run round this circle; pads within ~14 mm of the
+                      //   centre, on the board's flat plate whichever way it turns
+                      //   (the USB-A port and the 40-pin header start ~16 mm out)
+hub_t     = 1.6;
 
 $fn = 160;
 
@@ -453,10 +467,37 @@ module speaker_dummy() {
     }
 }
 
+// SPRINGS: a loose part between the cover and the board. A ring lies
+// against the middle of the cover's inside face; three arms rise from it at
+// 45 degrees, running round a circle (not outward, so the whole part stays
+// within ~15 mm of the centre and fits any way round), and their round
+// pads press the board's flat back plate. Locking the cover squashes them
+// `spring_preload`, which holds the glass against the lip. Prints flat, ring
+// down, no supports (the arms' undersides are 45 degrees).
+spring_gap  = (shell_h - plug_t) - (lip_t + board_back);  // cover face to board plate
+spring_rise = spring_gap - hub_t + spring_preload;         // pad top above the ring
+assert(spring_rise > 4, "the board's back plate is too close to the cover for springs");
+module springs() {
+  tv = spring_t * sqrt(2);                 // vertical thickness of a 45-degree arm
+  da = 2 * asin(spring_rise / (2 * spring_r));   // the arc an arm's 45-degree run spans
+  difference() {
+    cylinder(r = spring_r + spring_w / 2 + 1, h = hub_t, $fn = 96);
+    translate([0, 0, -1]) cylinder(r = spring_r - spring_w / 2 - 1, h = hub_t + 2, $fn = 96);
+  }
+  for (i = [0 : 2]) rotate([0, 0, i * 120])
+    hull() {
+      translate([spring_r, 0, 0]) cylinder(d = spring_w, h = hub_t + tv, $fn = 32);
+      rotate([0, 0, da]) translate([spring_r, 0, hub_t + spring_rise - tv])
+        cylinder(d = spring_w, h = tv, $fn = 32);
+    }
+}
+
 module head_assembly() {
   color([0.16, 0.16, 0.17]) shell();
   color([0.16, 0.16, 0.17]) translate([0, 0, shell_h - plug_t]) cover_installed();
   color([0.02, 0.02, 0.03]) translate([0, 0, lip_t]) cylinder(d = glass_d, h = 1.5);
+  // the springs, squashed in place: ring on the cover, pads on the board
+  color([0.72, 0.56, 0.34]) translate([0, 0, shell_h - plug_t]) mirror([0, 0, 1]) springs();
 }
 
 module assembly() {
@@ -468,6 +509,7 @@ module assembly() {
 
 if (part == "shell") translate([0, 0, shell_h]) rotate([180, 0, 0]) shell();   // back edge down
 else if (part == "cover") cover();
+else if (part == "springs") springs();
 else if (part == "stem" || part == "mount") stem();
 else if (part == "fit" || part == "gauge") fit_slice();
 else if (part == "head") head_assembly();

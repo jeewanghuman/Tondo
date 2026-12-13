@@ -249,6 +249,7 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
 |------|------------|
 | [`esp32-p4-3.4c-shell.scad`](hardware/3d-prints/esp32-p4-3.4c-shell.scad) | The whole design as an editable [OpenSCAD](https://openscad.org/) model — the board's depth, the speaker's size, the lean and the height are settings at the top. |
 | [`esp32-p4-3.4c-shell.3mf`](hardware/3d-prints/esp32-p4-3.4c-shell.3mf) | The gauge's **shell** (bezel and can) and its domed **cover**. Both load the way they print: the shell back edge down, so the bezel's face is a smooth top surface with no plate texture — turn on supports (tree, *on build plate only*) for the glass lip, the one overhang; their marks sit behind the glass's black border. The cover prints dome‑up. |
+| [`esp32-p4-3.4c-springs.3mf`](hardware/3d-prints/esp32-p4-3.4c-springs.3mf) | A small loose **spring ring** that sits between the cover and the board and holds the glass firmly against the front lip — print it flat, no supports (about 10 minutes). |
 | [`esp32-p4-3.4c-stem.3mf`](hardware/3d-prints/esp32-p4-3.4c-stem.3mf) | The **base, stem and collar**, in one piece — print it standing up, no supports. PETG rather than PLA: the Micra's top gets warm (ASA can warp on the solid base without a heated chamber). |
 | [`esp32-p4-3.4c-fit-gauge.3mf`](hardware/3d-prints/esp32-p4-3.4c-fit-gauge.3mf) | A 4 mm slice of the case front — print it first (about 10 minutes) to check how the glass fits. |
 | [`tondo-wiring-gasket.3mf`](hardware/3d-prints/tondo-wiring-gasket.3mf) | Optional **wiring gasket** (designed for Apollo 2) — spaces the Micra's cover so the wiring can run underneath it. |
@@ -285,11 +286,14 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
    (a 2 mm hex key, or a short screwdriver). Their heads sit flush in the
    can's floor and the board hides them, so no screw shows on the stem.
 4. Plug all three cables into the board and slide it into the shell from
-   behind, the cables folding into the slot. The cover twist‑locks, with no
+   behind, the cables folding into the slot. Lay the spring ring in the
+   middle of the board's back, arms up, keeping any loose wires out from
+   under its three pads. The cover twist‑locks, with no
    screws: hold it with the name turned a twelfth of a turn anticlockwise
    (seen from behind), push it in until its rim meets the can, and turn it
    clockwise until the name is level — it tightens over the last few
-   degrees. Turn it back the same way to open the case.
+   degrees, as it squashes the springs. Turn it back the same way to open
+   the case.
 5. Stand it on the machine's top, toward the back; the magnets hold it, and the
    machine's top closes the speaker pocket and the channels. The base is
    116 mm across and 17 mm tall. If the magnets
