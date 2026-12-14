@@ -72,7 +72,7 @@ spk_fit   = 0.6;
 
 /* [Look] */
 tilt      = 20;       // the gauge leans back this far, degrees, to face you
-head_h    = 71;       // height of the fitting's flat (under the can) above the machine
+head_h    = 58;       // height of the fitting's flat (under the can) above the machine
 bezel_rise = 3.25;    // how far the bezel stands proud of the can, radially
 bezel_l   = 9;        // bezel depth, front to back (its back 45-degree taper included)
 flutes    = 96;       // grooves round the bezel

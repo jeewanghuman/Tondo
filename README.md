@@ -301,10 +301,11 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
    116 mm across and 17 mm tall. If the magnets
    don't hold on your machine, fit 10 mm rubber feet in the same pockets.
 
-As drawn, the top of the bezel stands 198 mm above the machine — check that
-against any cupboard above it. `tilt` changes the lean, and `head_h` can come
-down by about 15 mm (to 183 mm) before the stem has no straight run left. The
-speaker's 160 mm lead has about 75 mm to spare once it reaches the head; if it
+As drawn, the top of the bezel stands 185 mm above the machine — check that
+against any cupboard above it. `tilt` changes the lean; `head_h` sets the
+stem's height (58 as drawn) and can come down about 2 mm more before the stem
+has no straight run left, or go up for a taller stem. The speaker's 160 mm
+lead has about 85 mm to spare once it reaches the head; if it
 doesn't reach the board's speaker header, add a PH2.0 extension.
 
 This [short video](https://youtube.com/shorts/Ea0IaJ7hjvQ) shows how the

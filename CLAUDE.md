@@ -648,15 +648,15 @@ top toward the back. Three parts:
   manifold test (every edge in exactly 2 triangles, opposite directions).
 Placement: `head_h` (the fitting's flat above the machine) solves the stem's
 first straight run; an assert fires if it goes negative. Top of the bezel
-198 mm above the machine at the defaults (head_h 71 kept when the base
-dropped to 17 mm, so the stem has a ~16 mm straight run; 56 is the floor,
-183 mm, but the stem then all but vanishes) -- cupboard clearance is the
+185 mm above the machine at the defaults (head_h 58 since 2026-12-14, the
+owner asked for a shorter stem; it was 71, a ~16 mm straight run -- now
+2.8 mm; ~55.2 is the floor, ~182 mm) -- cupboard clearance is the
 owner's call. MEASURED by the owner (2026-12): fit 0.5 good (fit slice
 printed), board 30 deep incl. connectors (`body_depth`). SPEAKER (owner's
 choice, 2026-12-13, from the seller's drawing): a 28 x 31 x 15 cavity
 speaker, ears 43 tip to tip (~11 wide, depth along the box unknown -- hence
 the full-height slot), 160 mm lead; face up,
-lead toward the stem (~75 mm of lead left at the fitting). It replaced the
+lead toward the stem (~85 mm of lead left at the fitting). It replaced the
 box's 100 x 45 x 30 speaker.
 HEAD DEPTH (owner, 2026-12-13: 51.5 mm was "too deep"): lip 1.6 +
 `body_depth` 30 + `back_room` 1 + the cover's plug `plug_t` 5.5 (inside
