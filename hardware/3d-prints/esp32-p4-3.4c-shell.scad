@@ -57,7 +57,7 @@
 // name's deboss), "stem_base" + "stem_column". The -multicolor.3mf files hold
 // them as one object per part with the pieces as its parts: give each part
 // its filament in the slicer. "colours" renders the assembly in the
-// suggested ones (c_bezel / c_body / c_column below).
+// suggested ones (c_bezel / c_body / c_column / c_name below).
 //
 // Previews and renders need nothing but OpenSCAD; the screen's holes are 2D
 // unions, so a full render of the stem takes under a minute.
@@ -663,9 +663,11 @@ module springs() {
 }
 
 // the renders' colours = the multi-colour print's suggested filaments
-c_bezel  = [0.78, 0.79, 0.80];   // silver: the bezel and the name
-c_body   = [0.16, 0.16, 0.17];   // black: the can, the cover and the base
-c_column = [0.72, 0.56, 0.34];   // bronze: the stem (and the springs)
+// -- matched to a WHITE Micra: its white body and stainless steel
+c_bezel  = [0.74, 0.75, 0.77];   // silver: the bezel (the machine's steel)
+c_body   = [0.95, 0.95, 0.93];   // white: the can, the cover and the base
+c_column = [0.74, 0.75, 0.77];   // silver: the stem (and the springs)
+c_name   = [0.10, 0.10, 0.11];   // black: the lion, like the screen's glass
 
 // exact = draw the multi-colour pieces (render()ed: OpenSCAD's quick preview
 // can't colour an intersection cleanly, so this takes a few minutes the first
@@ -676,7 +678,7 @@ module head_assembly(exact = false) {
     color(c_body) render() shell_can();
     translate([0, 0, shell_h - plug_t]) {
       color(c_body) render() cover_installed();
-      color(c_bezel) render() cover_name();
+      color(c_name) render() cover_name();
     }
   } else {
     color(c_body) shell();
