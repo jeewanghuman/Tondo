@@ -678,10 +678,29 @@ Still unknown: where the USB-C port sits / which way it faces -- the
 slot + funnel cover any downward plug; a back-facing port needs a
 right-angle cable. Stability: the head leans back over the base, so
 `base_d` must keep the gauge's weight inside it.
+MULTI-COLOUR (owner prints on a Bambu P2S + AMS, 2026-12-16): the
+`-multicolor.3mf` files hold the shell, cover and stem each as ONE 3MF core
+`<components>` object whose parts are pieces in shared coordinates, so the
+slicer gives each part its own filament. Every split is on ONE print layer
+(one swap per part): `shell_bezel`/`shell_can` at z = bezel_l (the bezel is
+the back-edge-down print's last 9 mm; the fitting's front 9 mm goes with
+it -- r_flat = r_bezel, so it reads as the bezel's chin), `cover` +
+`cover_name` (an inlay = the deboss, `name_2d()` x `name_d` 0.6, flush with
+the crown), `stem_base`/`stem_column` at base_h + 0.2 (a cut IN the base's
+top face plane leaves zero-thickness slivers -- non-manifold). Suggested
+colours (`c_bezel` silver / `c_body` black / `c_column` bronze) are what
+the docs renders show; `part="colours"` renders them exactly (render()ed
+pieces, ~1.5 min) because OpenSCAD's quick preview colours an
+intersection wrongly; `part="assembly"` stays the quick one-colour-per-part
+preview. Loading in Bambu Studio is untested here (lib3mf reads the files
+cleanly, 0 warnings).
 Re-export after changing them: `openscad -D 'part="shell"' -o shell.stl ...`
-(and "cover", "stem", "fit"), then a mesh->3MF step (shell.3mf holds shell +
-cover). Renders: `xvfb-run -a openscad -o x.png` (docs/img/3d-gauge.png and
-3d-gauge-back.png are the assembly views).
+(and "cover", "stem", "fit", and the pieces "shell_bezel", "shell_can",
+"cover_name", "stem_base", "stem_column"), then a mesh->3MF step
+(shell.3mf holds shell + cover; the multicolor files one components
+object per part, no offsets between its pieces). Renders:
+`xvfb-run -a openscad -D 'part="colours"' -o x.png` (docs/img/3d-gauge.png
+and 3d-gauge-back.png are the assembly views).
 
 ## Support matrix (READ BEFORE TOUCHING ANY BOARD LIST)
 

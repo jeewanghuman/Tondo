@@ -48,7 +48,15 @@
 // ~10 min) if you change the glass fit.
 //
 // Export:  openscad -D 'part="shell"' -o shell.stl esp32-p4-3.4c-shell.scad
-//          (part = "shell" | "cover" | "stem" | "fit" | "assembly")
+//          (part = "shell" | "cover" | "springs" | "stem" | "fit" | "assembly")
+//
+// MULTI-COLOUR (an AMS): three parts also export as pieces that share their
+// faces, each split on one print layer so a second colour costs one swap --
+// "shell_bezel" + "shell_can", "cover" + "cover_name" (an inlay flush in the
+// name's deboss), "stem_base" + "stem_column". The -multicolor.3mf files hold
+// them as one object per part with the pieces as its parts: give each part
+// its filament in the slicer. "colours" renders the assembly in the
+// suggested ones (c_bezel / c_body / c_column below).
 //
 // Previews and renders need nothing but OpenSCAD; the screen's holes are 2D
 // unions, so a full render of the stem takes under a minute.
@@ -371,17 +379,45 @@ module cover_installed() {
     for (i = [0 : 23]) rotate([0, 0, i * 15 + 7.5])
       hull() for (r = [27, 41]) translate([r, 0, -1]) cylinder(d = 2.6, h = crown_z + 2, $fn = 16);
     // a fine ring and the name on the crown, read from behind
-    translate([0, 0, crown_z - 0.6]) difference() {
-      cylinder(r = 23, h = 1); cylinder(r = 22.2, h = 1);
-    }
-    if (name != "")
-      translate([0, 0, crown_z - 0.6]) linear_extrude(1)
-        text(name, size = 6.5, halign = "center", valign = "center",
-             font = "Liberation Sans:style=Bold", spacing = 1.25);
+    translate([0, 0, crown_z - name_d]) linear_extrude(1) name_2d();
   }
 }
 
 module cover() { cover_installed(); }
+
+// The ring + name, as a 2D shape (debossed name_d deep into the crown)
+name_d = 0.6;
+module name_2d() {
+  difference() { circle(r = 23, $fn = 160); circle(r = 22.2, $fn = 160); }
+  if (name != "")
+    text(name, size = 6.5, halign = "center", valign = "center",
+         font = "Liberation Sans:style=Bold", spacing = 1.25);
+}
+
+// ---------------------------------------------------------- multi-colour parts
+//
+// For an AMS: each printed part split where a second colour can start on one
+// layer, so it costs one filament swap, not hundreds. The pieces share their
+// faces exactly; mc_out.py packs them into one 3MF object per part, with the
+// pieces as its parts, for Bambu Studio to give each its own filament.
+//   shell: the bezel (its front 9 mm, lip and fitting's front included) |
+//          the can -- printed back edge down, the bezel is the last 9 mm
+//   cover: the body | the ring + name, an inlay flush with the crown (the
+//          top 0.6 mm of a dome-up print)
+//   stem:  the base | the flare, stem and collar above it
+mc_big = 400;
+module mc_below(z) { translate([-mc_big / 2, -mc_big / 2, -mc_big]) cube([mc_big, mc_big, mc_big + z]); }
+module mc_above(z) { translate([-mc_big / 2, -mc_big / 2, z]) cube([mc_big, mc_big, mc_big]); }
+module shell_bezel() { intersection() { shell(); mc_below(bezel_l); } }
+module shell_can()   { intersection() { shell(); mc_above(bezel_l); } }
+module cover_name()  {
+  crown_z = plug_t + dome_h * sqrt(1 - dome_flat * dome_flat);
+  translate([0, 0, crown_z - name_d]) linear_extrude(name_d) name_2d();
+}
+// (0.2 above the base's top: a cut in the plane of that face leaves
+// zero-thickness slivers; the flare's first layer goes with the base)
+module stem_base()   { intersection() { stem(); mc_below(base_h + 0.2); } }
+module stem_column() { intersection() { stem(); mc_above(base_h + 0.2); } }
 
 // A 4 mm slice of the shell's front: print it, press the glass in from the
 // back, and adjust `fit` before the full print.
@@ -613,17 +649,35 @@ module springs() {
     }
 }
 
-module head_assembly() {
-  color([0.16, 0.16, 0.17]) shell();
-  color([0.16, 0.16, 0.17]) translate([0, 0, shell_h - plug_t]) cover_installed();
+// the renders' colours = the multi-colour print's suggested filaments
+c_bezel  = [0.78, 0.79, 0.80];   // silver: the bezel and the name
+c_body   = [0.16, 0.16, 0.17];   // black: the can, the cover and the base
+c_column = [0.72, 0.56, 0.34];   // bronze: the stem (and the springs)
+
+// exact = draw the multi-colour pieces (render()ed: OpenSCAD's quick preview
+// can't colour an intersection cleanly, so this takes a few minutes the first
+// time); otherwise each part in one colour, quick
+module head_assembly(exact = false) {
+  if (exact) {
+    color(c_bezel) render() shell_bezel();
+    color(c_body) render() shell_can();
+    translate([0, 0, shell_h - plug_t]) {
+      color(c_body) render() cover_installed();
+      color(c_bezel) render() cover_name();
+    }
+  } else {
+    color(c_body) shell();
+    color(c_body) translate([0, 0, shell_h - plug_t]) cover_installed();
+  }
   color([0.02, 0.02, 0.03]) translate([0, 0, lip_t]) cylinder(d = glass_d, h = 1.5);
   // the springs, squashed in place: ring on the cover, pads on the board
-  color([0.72, 0.56, 0.34]) translate([0, 0, shell_h - plug_t]) mirror([0, 0, 1]) springs();
+  color(c_column) translate([0, 0, shell_h - plug_t]) mirror([0, 0, 1]) springs();
 }
 
-module assembly() {
-  place_case() head_assembly();
-  color([0.72, 0.56, 0.34]) stem();          // print it in a bronze or a warm wood PLA
+module assembly(exact = false) {
+  place_case() head_assembly(exact);
+  if (exact) { color(c_body) render() stem_base(); color(c_column) render() stem_column(); }
+  else color(c_column) stem();
   color("Black") speaker_dummy();
   color("Gainsboro", 0.4) translate([-170, -110, -2]) cube([340, 220, 2]);  // the machine's top
 }
@@ -634,6 +688,14 @@ else if (part == "springs") springs();
 else if (part == "stem" || part == "mount") stem();
 else if (part == "fit" || part == "gauge") fit_slice();
 else if (part == "head") head_assembly();
+// multi-colour pieces, in the same print orientation as their whole parts
+else if (part == "shell_bezel") translate([0, 0, shell_h]) rotate([180, 0, 0]) shell_bezel();
+else if (part == "shell_can") translate([0, 0, shell_h]) rotate([180, 0, 0]) shell_can();
+else if (part == "cover_name") cover_name();
+else if (part == "stem_base") stem_base();
+else if (part == "stem_column") stem_column();
+else if (part == "colours") assembly(exact = true);   // the docs' renders
+else if (part == "none") ;                   // for files that include this one
 else assembly();
 echo(str("gauge: base ", base_d, " x ", base_h, " mm, speaker at y ", spk_cy, "; fitting ", head_h, " mm above the machine; top ",
          round(case_pt([0, r_bezel, 0])[2]), " mm; first straight run ", stem_l1, " mm"));
