@@ -683,10 +683,22 @@ Still unknown: where the USB-C port sits / which way it faces -- the
 slot + funnel cover any downward plug; a back-facing port needs a
 right-angle cable. Stability: the head leans back over the base, so
 `base_d` must keep the gauge's weight inside it.
-MULTI-COLOUR (owner prints on a Bambu P2S + AMS, 2026-12-16): the
-`-multicolor.3mf` files hold the shell, cover and stem each as ONE 3MF core
-`<components>` object whose parts are pieces in shared coordinates, so the
-slicer gives each part its own filament. Every split is on ONE print layer
+MULTI-COLOUR (owner prints on a Bambu P2S + AMS, 2026-12-16): three
+`-multicolor.3mf` files, ONE printed part each (shell / cover / stem), its
+two pieces as separate TOP-LEVEL objects in shared coordinates, each with
+an object-level colour (`pid`/`pindex` into an `m:colorgroup` -- the
+literal `m:` prefix: Bambu strcmp()s the tag name). WHY, from Bambu
+Studio's source (v02.08.04.61 + v02.09.02.65, bbs_3mf.cpp / Plater.cpp /
+Model.cpp): an object-level colour sets that object's filament, numbered
+by the colour's place in the group (so every file carries the same
+PALETTE in the same order: 1 white, 2 silver, 3 black); a non-project
+3MF of single-mesh objects with DIFFERENT min z is merged into one object
+with those parts, each keeping its filament (looks_like_multipart_object
++ convert_multipart_object; part names = object names) -- and everything
+in the file merges, hence one part per file (case_3mf.py refuses pieces
+that share a bottom). The first version (components inside one object)
+loaded as parts but uncoloured, all on filament 1 -- the owner's report.
+2.9 may route colours through its colour-mapping import dialog instead. Every split is on ONE print layer
 (one swap per part): `shell_bezel`/`shell_can` at z = bezel_l (the bezel is
 the back-edge-down print's last 9 mm; the fitting's front 9 mm goes with
 it -- r_flat = r_bezel, so it reads as the bezel's chin), `cover` +
@@ -700,13 +712,13 @@ bronze): `c_body` white (can, cover, base -- the machine's body),
 lose it) -- three AMS slots. They are what the docs renders show; `part="colours"` renders them exactly (render()ed
 pieces, ~1.5 min) because OpenSCAD's quick preview colours an
 intersection wrongly; `part="assembly"` stays the quick one-colour-per-part
-preview. Loading in Bambu Studio is untested here (lib3mf reads the files
-cleanly, 0 warnings).
+preview. Not yet loaded in Bambu Studio itself (no binary here; the
+behaviour above is from its source); lib3mf reads the files cleanly.
 Re-export after changing them: `tools/case_3mf.py` (renders every part and
-piece in parallel, manifold-checks each, writes all six .3mf files;
+piece in parallel, manifold-checks each, writes all seven .3mf files;
 `--only <file>` for some, `-D` passes settings through, `--out DIR`
-elsewhere). shell.3mf holds shell + cover; the multicolor files one
-components object per part, no offsets between its pieces. Renders:
+elsewhere). shell.3mf holds shell + cover (side by side); colours live
+in case_3mf.py's PALETTE (keep it equal to the .scad's c_*). Renders:
 `xvfb-run -a openscad -D 'part="colours"' -o x.png` (docs/img/3d-gauge.png
 and 3d-gauge-back.png are the assembly views).
 

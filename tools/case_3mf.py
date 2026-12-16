@@ -10,9 +10,19 @@ and piece, then packs the meshes into the .3mf files in hardware/3d-prints/
     tools/case_3mf.py -D 'logo="logo.svg"' --out ~/my-case
 
 builds the case with your logo on the crown (a relative path is read beside
-the .scad). The multi-colour files hold each part as ONE object made of its
-pieces (3MF core <components>, shared coordinates), so a slicer loads it as
-an object with parts and each part takes its own filament.
+the .scad).
+
+The multi-colour files hold ONE printed part each, its pieces as separate
+top-level objects in shared coordinates, each with a colour (3MF materials
+extension, m:colorgroup). Bambu Studio (read from its source, 2.8 and 2.9):
+an object's colour picks its filament, numbered by the colour's place in the
+group -- so every file lists the same PALETTE in the same order and white is
+filament 1 in all of them -- and a non-project file of single-mesh objects
+that don't share a bottom is merged into one object with those parts
+(Model::looks_like_multipart_object), each keeping its filament. That is
+also why each part needs its own file: everything in one file would merge.
+(The first version put the pieces in <components> of one object: Bambu
+keeps those as parts but gives them no colour, so all took filament 1.)
 
 Needs `openscad` on the PATH (2021.01 or later). The parts render in
 parallel; the stem takes a minute or two.
@@ -23,18 +33,25 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PRINTS = os.path.join(HERE, '..', 'hardware', '3d-prints')
 SCAD = os.path.join(PRINTS, 'esp32-p4-3.4c-shell.scad')
 
-# file -> [(object name, [(part name, scad part), ...]), ...]
+# The suggested colours (the .scad's c_body / c_bezel / c_name, white Micra),
+# in filament order. Every multi-colour file carries the whole list.
+PALETTE = [('white', '#F2F2EDFF'), ('silver', '#BDBFC4FF'), ('black', '#1A1A1CFF')]
+COLOR_GROUP = 1000
+
+# Single-colour files: file -> [(object name, [(part name, scad part)]), ...]
 FILES = {
     'esp32-p4-3.4c-shell.3mf': [('shell', [('shell', 'shell')]), ('cover', [('cover', 'cover')])],
     'esp32-p4-3.4c-stem.3mf': [('stem', [('stem', 'stem')])],
     'esp32-p4-3.4c-springs.3mf': [('springs', [('springs', 'springs')])],
     'esp32-p4-3.4c-fit-gauge.3mf': [('fit-gauge', [('fit-gauge', 'fit')])],
-    'esp32-p4-3.4c-shell-multicolor.3mf': [
-        ('shell', [('bezel', 'shell_bezel'), ('can', 'shell_can')]),
-        ('cover', [('cover', 'cover'), ('name', 'cover_name')])],
-    'esp32-p4-3.4c-stem-multicolor.3mf': [
-        ('stem', [('base', 'stem_base'), ('column', 'stem_column')])],
 }
+# Multi-colour files, one printed part each: file -> [(piece, scad part, colour), ...]
+MULTI = {
+    'esp32-p4-3.4c-shell-multicolor.3mf': [('bezel', 'shell_bezel', 'silver'), ('can', 'shell_can', 'white')],
+    'esp32-p4-3.4c-cover-multicolor.3mf': [('cover', 'cover', 'white'), ('lion', 'cover_name', 'black')],
+    'esp32-p4-3.4c-stem-multicolor.3mf': [('base', 'stem_base', 'white'), ('column', 'stem_column', 'silver')],
+}
+ALL = sorted(list(FILES) + list(MULTI))
 
 
 def render(part, defines, tmp):
@@ -75,13 +92,31 @@ def manifold_errors(tris):
     return sum(1 for (a, b), n in seen.items() if n != 1 or seen.get((b, a), 0) != 1)
 
 
-def mesh_xml(oid, name, verts, tris, mn):
-    o = ['  <object id="%d" name="%s" type="model">\n   <mesh>\n    <vertices>\n' % (oid, name)]
+def mesh_xml(oid, name, verts, tris, mn, colour=None):
+    pid = '' if colour is None else ' pid="%d" pindex="%d"' % (COLOR_GROUP, [c for c, _ in PALETTE].index(colour))
+    o = ['  <object id="%d" name="%s" type="model"%s>\n   <mesh>\n    <vertices>\n' % (oid, name, pid)]
     o += ['     <vertex x="%g" y="%g" z="%g"/>\n' % (v[0] - mn[0], v[1] - mn[1], v[2] - mn[2]) for v in verts]
     o.append('    </vertices>\n    <triangles>\n')
     o += ['     <triangle v1="%d" v2="%d" v3="%d"/>\n' % tuple(t) for t in tris]
     o.append('    </triangles>\n   </mesh>\n  </object>\n')
     return ''.join(o)
+
+
+def write_multi_3mf(out, pieces, meshes):
+    """One part's pieces as coloured top-level objects, all in place."""
+    allv = [v for _, sp, _ in pieces for v in meshes[sp][0]]
+    mn = [min(v[i] for v in allv) for i in range(3)]
+    res = ['  <m:colorgroup id="%d">\n' % COLOR_GROUP
+           + ''.join('   <m:color color="%s"/>\n' % hexa for _, hexa in PALETTE) + '  </m:colorgroup>\n']
+    build = []
+    for oid, (pn, sp, colour) in enumerate(pieces, 1):
+        res.append(mesh_xml(oid, pn, meshes[sp][0], meshes[sp][1], mn, colour))
+        build.append('  <item objectid="%d"/>\n' % oid)
+    model = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" '
+             'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '
+             'xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02">\n <resources>\n'
+             + ''.join(res) + ' </resources>\n <build>\n' + ''.join(build) + ' </build>\n</model>\n')
+    write_zip(out, model)
 
 
 def write_3mf(out, objects, meshes):
@@ -109,6 +144,10 @@ def write_3mf(out, objects, meshes):
     model = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" '
              'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n <resources>\n'
              + ''.join(res) + ' </resources>\n <build>\n' + ''.join(build) + ' </build>\n</model>\n')
+    write_zip(out, model)
+
+
+def write_zip(out, model):
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         z.writestr('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>\n')
         z.writestr('_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>\n')
@@ -119,10 +158,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('-D', dest='defines', action='append', default=[], metavar='name=value')
     ap.add_argument('--out', default=PRINTS, help='where the .3mf files go (default: hardware/3d-prints)')
-    ap.add_argument('--only', nargs='+', choices=sorted(FILES), help='build just these files')
+    ap.add_argument('--only', nargs='+', choices=ALL, help='build just these files')
     a = ap.parse_args()
-    files = {f: FILES[f] for f in (a.only or FILES)}
-    parts = sorted({sp for objs in files.values() for _, ps in objs for _, sp in ps})
+    want = a.only or ALL
+    files = {f: FILES[f] for f in want if f in FILES}
+    multi = {f: MULTI[f] for f in want if f in MULTI}
+    parts = sorted({sp for objs in files.values() for _, ps in objs for _, sp in ps}
+                   | {sp for ps in multi.values() for _, sp, _ in ps})
     os.makedirs(a.out, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         print('rendering %d parts...' % len(parts))
@@ -136,6 +178,12 @@ def main():
             bad |= n > 0
         for f, objs in files.items():
             write_3mf(os.path.join(a.out, f), objs, meshes)
+            print('wrote', os.path.join(a.out, f))
+        for f, pieces in multi.items():
+            zmins = {round(min(v[2] for v in meshes[sp][0]), 3) for _, sp, _ in pieces}
+            if len(zmins) < len(pieces):
+                sys.exit('%s: two pieces start at the same height -- Bambu Studio would not merge them' % f)
+            write_multi_3mf(os.path.join(a.out, f), pieces, meshes)
             print('wrote', os.path.join(a.out, f))
     if bad:
         sys.exit('some parts are not manifold -- a slicer will complain')

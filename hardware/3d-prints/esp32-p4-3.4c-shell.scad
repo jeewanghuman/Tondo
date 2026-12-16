@@ -54,9 +54,10 @@
 // MULTI-COLOUR (an AMS): three parts also export as pieces that share their
 // faces, each split on one print layer so a second colour costs one swap --
 // "shell_bezel" + "shell_can", "cover" + "cover_name" (an inlay flush in the
-// name's deboss), "stem_base" + "stem_column". The -multicolor.3mf files hold
-// them as one object per part with the pieces as its parts: give each part
-// its filament in the slicer. "colours" renders the assembly in the
+// name's deboss), "stem_base" + "stem_column". tools/case_3mf.py writes one
+// -multicolor.3mf per part, its pieces as coloured objects that Bambu Studio
+// merges into one object already on filaments 1 white / 2 silver / 3 black
+// (its rationale is in that script). "colours" renders the assembly in the
 // suggested ones (c_bezel / c_body / c_column / c_name below).
 //
 // Previews and renders need nothing but OpenSCAD; the screen's holes are 2D
@@ -411,8 +412,8 @@ module name_2d() {
 //
 // For an AMS: each printed part split where a second colour can start on one
 // layer, so it costs one filament swap, not hundreds. The pieces share their
-// faces exactly; mc_out.py packs them into one 3MF object per part, with the
-// pieces as its parts, for Bambu Studio to give each its own filament.
+// faces exactly; tools/case_3mf.py writes each part's pieces as coloured
+// objects in one 3MF, which Bambu Studio merges into one multi-part object.
 //   shell: the bezel (its front 9 mm, lip and fitting's front included) |
 //          the can -- printed back edge down, the bezel is the last 9 mm
 //   cover: the body | the ring + name, an inlay flush with the crown (the
