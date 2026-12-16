@@ -286,11 +286,16 @@ The `-multicolor` files split each part where a second colour can start on
 a single layer, so the printer swaps filament once per part, not on every
 layer:
 
-| Part | Its two pieces | Suggested (the pictures above) |
+| Part | Its two pieces | Suggested for a white Micra (the pictures above) |
 |------|----------------|------------------|
-| Shell | **bezel**: the front 9 mm: the fluted ring, the glass lip and the front of the fitting · **can**: the rest | silver · black |
-| Cover | **cover** · **name**: an inlay that fills the debossed ring and lion, flush with the crown (the top 0.6 mm) | black · silver |
-| Stem | **base** · **column**: the flare, stem and collar above the base | black · bronze |
+| Shell | **bezel**: the front 9 mm: the fluted ring, the glass lip and the front of the fitting · **can**: the rest | silver · white |
+| Cover | **cover** · **name**: an inlay that fills the debossed ring and lion, flush with the crown (the top 0.6 mm) | white · black |
+| Stem | **base** · **column**: the flare, stem and collar above the base | white · silver |
+
+The colours match the white Micra: white like its body, silver like its
+steel, and a black lion that matches the screen's glass, so three AMS slots
+(a silk or metallic silver looks most like steel). They're only
+suggestions; on a coloured Micra, use its colour for the white parts.
 
 In Bambu Studio each part loads as one object with two parts: expand it in
 the *Objects* list and set each part's filament (if a slicer shows the

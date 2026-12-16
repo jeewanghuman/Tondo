@@ -693,8 +693,11 @@ it -- r_flat = r_bezel, so it reads as the bezel's chin), `cover` +
 `cover_name` (an inlay = the deboss, `name_2d()` x `name_d` 0.6, flush with
 the crown), `stem_base`/`stem_column` at base_h + 0.2 (a cut IN the base's
 top face plane leaves zero-thickness slivers -- non-manifold). Suggested
-colours (`c_bezel` silver / `c_body` black / `c_column` bronze) are what
-the docs renders show; `part="colours"` renders them exactly (render()ed
+colours match the owner's WHITE Micra (2026-12-16; were silver / black /
+bronze): `c_body` white (can, cover, base -- the machine's body),
+`c_bezel` + `c_column` silver (bezel, stem -- its steel), `c_name` black
+(the lion, like the screen's glass; low contrast silver-on-white would
+lose it) -- three AMS slots. They are what the docs renders show; `part="colours"` renders them exactly (render()ed
 pieces, ~1.5 min) because OpenSCAD's quick preview colours an
 intersection wrongly; `part="assembly"` stays the quick one-colour-per-part
 preview. Loading in Bambu Studio is untested here (lib3mf reads the files
