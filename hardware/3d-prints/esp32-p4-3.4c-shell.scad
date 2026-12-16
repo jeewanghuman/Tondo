@@ -75,7 +75,9 @@ spk_ear_z = 7.5;      // the speaker's face to the middle of its ears (owner: ha
 spk_ear_t = 1.2;      // the ears' thickness
 spk_screw_sp = 36;    // between the ears' screw holes, centre to centre (estimated:
                       // each hole in the middle of its 7.5 mm ear -- measure yours)
-spk_pilot = 1.6;      // pilot for an M2 self-tapping screw (0 = no screws)
+spk_screw_tol = 2;    // ...give or take this much: each pilot is a slot along the ear
+spk_pilot = 1.6;      // pilot for an M2 self-tapping screw (0 = no screws); its
+                      // thread bites the slot's two sides
 spk_fit   = 0.6;
 
 /* [Look] */
@@ -144,6 +146,9 @@ ear_roof    = base_h - screen_t - spk_ear_z + spk_ear_t / 2 + 0.3;
 spk_pilot_l = base_h - 1 - 1.2 - ear_roof;  // stops 1.2 under the screen's dimples
 assert(spk_ear_z + spk_ear_t / 2 <= spk_depth, "the ears are below the speaker");
 assert(spk_pilot == 0 || spk_pilot_l >= 4, "too little above the ears for the screws");
+assert(spk_pilot == 0 || (spk_screw_sp / 2 - spk_screw_tol - spk_pilot / 2 >= spk_x / 2 + 0.5
+                          && spk_screw_sp / 2 + spk_screw_tol + spk_pilot / 2 <= spk_ear_l / 2),
+       "the screw slots run off the ears");
 assert(spk_cy + spk_y / 2 <= -(stem_bore / 2 + 3), "the speaker doesn't fit in front of the stem; widen base_d");
 
 bore    = glass_d + fit;
@@ -524,8 +529,9 @@ module stem() {
       translate([-(spk_ear_l / 2 + spk_fit), spk_cy - (spk_ear_w + 1) / 2, -1])
         cube([spk_ear_l + 2 * spk_fit, spk_ear_w + 1, ear_roof + 1]);
       if (spk_pilot > 0) for (sx = [-1, 1])
-        translate([sx * spk_screw_sp / 2, spk_cy, ear_roof - 0.01])
-          cylinder(d = spk_pilot, h = spk_pilot_l, $fn = 16);
+        hull() for (dx = [-spk_screw_tol, spk_screw_tol])
+          translate([sx * spk_screw_sp / 2 + dx, spk_cy, ear_roof - 0.01])
+            cylinder(d = spk_pilot, h = spk_pilot_l, $fn = 16);
     }
     // the shower screen
     translate([0, 0, base_h - screen_t - 0.5]) linear_extrude(screen_t + 1)

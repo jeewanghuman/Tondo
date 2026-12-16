@@ -266,7 +266,8 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
 > header. If yours differ, set `body_depth` and `spk_w`, `spk_h`,
 > `spk_depth`, `spk_ear_l`, `spk_ear_w`, `spk_ear_z` (face to the ears'
 > middle: 7.5, halfway down) and `spk_screw_sp` (between the ears' holes:
-> 36 mm, an estimate — measure yours) at the top of the `.scad` file (or
+> 36 mm, an estimate; each pilot is a slot that takes ±2 mm, `spk_screw_tol`)
+> at the top of the `.scad` file (or
 > `spk_shape = "round"` and `spk_d`) and export each part
 > (`openscad -D 'part="shell"' -o shell.stl esp32-p4-3.4c-shell.scad`, and the
 > same with `"cover"` and `"stem"`). The slot under the can runs nearly its

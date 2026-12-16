@@ -626,7 +626,9 @@ top toward the back. Three parts:
   (+ a cross slot for its ears, `spk_ear_*`, up to a ROOF the ears seat
   against with the face on the screen's skin -- owner, 2026-12-16: the ears
   sit halfway down the 15 mm box, `spk_ear_z` 7.5 -- with an M2 self-tapper
-  pilot over each ear hole, `spk_screw_sp` 36 ESTIMATED (hole mid-ear), 6 mm
+  pilot SLOT over each ear hole (`spk_screw_sp` 36 ESTIMATED, hole mid-ear;
+  owner asked for a few mm of tolerance: 1.6 wide, +-`spk_screw_tol` 2 along
+  the ear, the thread bites its sides; an assert keeps it on the ear), 6 mm
   deep, stopping 1.2 under the screen's dimples; the roof is a ~12 mm bridge
   in the upright print; side ribs split around it; `spk_cy` = as far forward as a 5 mm wall allows, asserted clear
   of the bore) open UNDERNEATH (the machine's top closes it) under a
