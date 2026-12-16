@@ -623,8 +623,12 @@ top toward the back. Three parts:
   the owner asked for the circle back (2026-12-13) after a rectangular
   "drip tray" (d750b6a..1a8574e). 6 magnet pockets round the rim (the front
   pair at 225/315 deg sit wider, clear of the ears), a speaker pocket
-  (+ a full-height cross slot for its ears, `spk_ear_*`, and side ribs split
-  around it; `spk_cy` = as far forward as a 5 mm wall allows, asserted clear
+  (+ a cross slot for its ears, `spk_ear_*`, up to a ROOF the ears seat
+  against with the face on the screen's skin -- owner, 2026-12-16: the ears
+  sit halfway down the 15 mm box, `spk_ear_z` 7.5 -- with an M2 self-tapper
+  pilot over each ear hole, `spk_screw_sp` 36 ESTIMATED (hole mid-ear), 6 mm
+  deep, stopping 1.2 under the screen's dimples; the roof is a ~12 mm bridge
+  in the upright print; side ribs split around it; `spk_cy` = as far forward as a 5 mm wall allows, asserted clear
   of the bore) open UNDERNEATH (the machine's top closes it) under a
   "shower screen" of 1.5 mm holes in rings (through over the speaker, 1 mm
   dimples elsewhere),
@@ -654,8 +658,8 @@ owner asked for a shorter stem; it was 71, a ~16 mm straight run -- now
 owner's call. MEASURED by the owner (2026-12): fit 0.5 good (fit slice
 printed), board 30 deep incl. connectors (`body_depth`). SPEAKER (owner's
 choice, 2026-12-13, from the seller's drawing): a 28 x 31 x 15 cavity
-speaker, ears 43 tip to tip (~11 wide, depth along the box unknown -- hence
-the full-height slot), 160 mm lead; face up,
+speaker, ears 43 tip to tip (~11 wide, halfway down the box), 160 mm lead,
+held by 2 x M2 self-tappers through the ears; face up,
 lead toward the stem (~85 mm of lead left at the fitting). It replaced the
 box's 100 x 45 x 30 speaker.
 HEAD DEPTH (owner, 2026-12-13: 51.5 mm was "too deep"): lip 1.6 +

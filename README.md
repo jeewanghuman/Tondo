@@ -264,7 +264,9 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
 > cavity speaker with two screw ears (43 mm across them) and a 160 mm lead,
 > lying face‑up — check that its plug fits the board's 2‑pin PH2.0 speaker
 > header. If yours differ, set `body_depth` and `spk_w`, `spk_h`,
-> `spk_depth`, `spk_ear_l`, `spk_ear_w` at the top of the `.scad` file (or
+> `spk_depth`, `spk_ear_l`, `spk_ear_w`, `spk_ear_z` (face to the ears'
+> middle: 7.5, halfway down) and `spk_screw_sp` (between the ears' holes:
+> 36 mm, an estimate — measure yours) at the top of the `.scad` file (or
 > `spk_shape = "round"` and `spk_d`) and export each part
 > (`openscad -D 'part="shell"' -o shell.stl esp32-p4-3.4c-shell.scad`, and the
 > same with `"cover"` and `"stem"`). The slot under the can runs nearly its
@@ -275,8 +277,9 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
 **Putting it together**
 
 1. Turn the base over. Push the speaker up into its pocket, face first, its
-   ears in the cross slot and its wire toward the stem; the ribs at its sides
-   hold it (no screws), and a dab of hot glue stops a loose one buzzing. Lay
+   ears in the cross slot and its wire toward the stem, until its face meets
+   the top. Drive an M2 self‑tapping screw up through each ear into the
+   pilot hole above it — snug, not tight. Lay
    its wire along the short channel to the middle and up the stem.
 2. Thread the USB‑C cable and the paddle cable up the stem from underneath,
    board end first, and lay them in the channel that leaves the back of the
@@ -316,6 +319,7 @@ Fasteners:
 
 - **Case to stem**: 2 × **M3×16 mm countersunk** (flat‑head) screws, down
   from inside the can into the collar.
+- **Speaker**: 2 × **M2×6 mm self‑tapping** screws, up through its ears.
 - **Base**: 6 × **10 mm × 3 mm** neodymium disc magnets.
 
 ---

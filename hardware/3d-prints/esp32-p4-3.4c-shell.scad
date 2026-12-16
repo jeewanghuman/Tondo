@@ -10,7 +10,8 @@
 // stem is the conduit: the USB-C cable, the paddle cable and the speaker's
 // wire all run up inside it, so none of them shows.
 //
-// Four printed parts, 2 x M3x16 countersunk screws, 6 x 10x3 mm magnets:
+// Four printed parts, 2 x M3x16 countersunk screws, 2 x M2 self-tapping
+// screws (~6 mm) for the speaker, 6 x 10x3 mm magnets:
 //   SHELL - the gauge's front: bezel and can. The board drops in from the
 //           back (cables already plugged in, through the slot in the
 //           fitting) and its glass rests on a thin lip over the glass's black
@@ -35,7 +36,9 @@
 //           inside the can (before the board goes in), so no screw shows; the
 //           collar's funnel takes the cables from anywhere along the slot
 //           down into the stem. The speaker pushes up into a pocket in the
-//           base; the machine's top closes it, and the channels underneath.
+//           base until its ears meet a roof (they sit halfway down it), and two
+//           M2 self-tappers go up through them; the machine's top closes the
+//           pocket, and the channels underneath.
 //           Print it standing up.
 //
 // MEASURED (owner, 2026-12): the glass fit (the fit slice prints well at
@@ -68,6 +71,11 @@ spk_d     = 40.0;     // round: frame diameter
 spk_depth = 15.0;     // its height as it lies (drawing: 15)
 spk_ear_l = 43.0;     // tip to tip across the two screw ears (0 = no ears)
 spk_ear_w = 11.0;     // the ears' width, front-back (centred on the box)
+spk_ear_z = 7.5;      // the speaker's face to the middle of its ears (owner: halfway down)
+spk_ear_t = 1.2;      // the ears' thickness
+spk_screw_sp = 36;    // between the ears' screw holes, centre to centre (estimated:
+                      // each hole in the middle of its 7.5 mm ear -- measure yours)
+spk_pilot = 1.6;      // pilot for an M2 self-tapping screw (0 = no screws)
 spk_fit   = 0.6;
 
 /* [Look] */
@@ -130,6 +138,12 @@ screen_t = 1.6;                            // the screen's skin over the speaker
 base_h   = max(14, spk_depth + 0.5 + screen_t);
 r_base   = base_d / 2;
 spk_cy   = -(sqrt(pow(r_base - 5, 2) - pow(spk_x / 2, 2)) - spk_y / 2);
+// the ears' slot stops under a roof at the ears' top face (speaker face up
+// against the screen's skin at base_h - screen_t), 0.3 spare
+ear_roof    = base_h - screen_t - spk_ear_z + spk_ear_t / 2 + 0.3;
+spk_pilot_l = base_h - 1 - 1.2 - ear_roof;  // stops 1.2 under the screen's dimples
+assert(spk_ear_z + spk_ear_t / 2 <= spk_depth, "the ears are below the speaker");
+assert(spk_pilot == 0 || spk_pilot_l >= 4, "too little above the ears for the screws");
 assert(spk_cy + spk_y / 2 <= -(stem_bore / 2 + 3), "the speaker doesn't fit in front of the stem; widen base_d");
 
 bore    = glass_d + fit;
@@ -502,10 +516,17 @@ module stem() {
     stem_path(stem_bore, ext = 2);
     // the speaker's pocket, open underneath
     translate([0, 0, -1]) linear_extrude(base_h - screen_t + 1) speaker_pocket_2d();
-    // ...with a slot for its screw ears, the full height (they can sit at any depth)
-    if (spk_ear_l > 0)
-      translate([0, spk_cy, (base_h - screen_t - 1) / 2])
-        cube([spk_ear_l + 2 * spk_fit, spk_ear_w + 1, base_h - screen_t + 1], center = true);
+    // ...with a slot for its screw ears, up from underneath to a roof the
+    // ears seat against with the speaker's face on the screen's skin (0.3
+    // spare, so the face seats first), and a pilot over each ear's hole: two
+    // M2 self-tappers, driven up from below, hold it
+    if (spk_ear_l > 0) {
+      translate([-(spk_ear_l / 2 + spk_fit), spk_cy - (spk_ear_w + 1) / 2, -1])
+        cube([spk_ear_l + 2 * spk_fit, spk_ear_w + 1, ear_roof + 1]);
+      if (spk_pilot > 0) for (sx = [-1, 1])
+        translate([sx * spk_screw_sp / 2, spk_cy, ear_roof - 0.01])
+          cylinder(d = spk_pilot, h = spk_pilot_l, $fn = 16);
+    }
     // the shower screen
     translate([0, 0, base_h - screen_t - 0.5]) linear_extrude(screen_t + 1)
       intersection() { screen_holes_2d(); speaker_pocket_2d(1.5); }
@@ -541,9 +562,11 @@ module speaker_dummy() {
   z0 = base_h - screen_t - spk_depth - 0.1;
   translate([0, 0, z0]) linear_extrude(spk_depth) translate([0, spk_cy])
     if (spk_shape == "round") circle(d = spk_d);
-    else union() {
-      square([spk_w, spk_h], center = true);
-      if (spk_ear_l > 0) square([spk_ear_l, spk_ear_w], center = true);
+    else square([spk_w, spk_h], center = true);
+  if (spk_shape == "box" && spk_ear_l > 0)
+    translate([0, spk_cy, z0 + spk_depth - spk_ear_z]) difference() {
+      cube([spk_ear_l, spk_ear_w, spk_ear_t], center = true);
+      for (sx = [-1, 1]) translate([sx * spk_screw_sp / 2, 0, 0]) cylinder(d = 2.2, h = 3, center = true, $fn = 16);
     }
 }
 
