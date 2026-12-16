@@ -25,7 +25,7 @@
 //   COVER - the domed back: a plug with three lugs that twist-lock into
 //           grooves inside the can (a 30-degree turn, clockwise from behind,
 //           like a jar lid -- no screws), with vents round the crown and the
-//           name on it.
+//           idle screen's lion (or the name) in its middle.
 //           Print it dome-up.
 //   SPRINGS - a small loose ring with three 45-degree spring arms that sits
 //           between the cover and the board's back plate and holds the glass
@@ -47,7 +47,8 @@
 // ears, 160 mm of wire. Print `part = "fit"` first (a 4 mm slice,
 // ~10 min) if you change the glass fit.
 //
-// Export:  openscad -D 'part="shell"' -o shell.stl esp32-p4-3.4c-shell.scad
+// Export:  tools/case_3mf.py (all the .3mf files), or one part:
+//          openscad -D 'part="shell"' -o shell.stl esp32-p4-3.4c-shell.scad
 //          (part = "shell" | "cover" | "springs" | "stem" | "fit" | "assembly")
 //
 // MULTI-COLOUR (an AMS): three parts also export as pieces that share their
@@ -101,6 +102,12 @@ knurl_d   = 0.9;      // the diamond knurl round the can and the base's rim: dep
                       // (0 = plain); its diamonds line up with the bezel's flutes
 dome_h    = 6;        // how far the back domes out behind the can (solid: keep it low)
 name      = "TONDO";  // on the dome's crown ("" for none)
+logo      = "../../tools/logo/la-marzocco-lion.svg";
+                      // ...shown INSTEAD of the name when set: an SVG of filled
+                      //   shapes (here the idle screen's lion), relative to this
+                      //   file; "" = the name
+logo_size = [0, 36];  // the logo's [width, height] on the crown, mm (0 = follows
+                      //   the other); keep it inside the ring, 44 mm across
 base_d    = 116;      // the flanged base, centred on the stem (the head leans back
                       //   over it: keep the gauge's weight inside it)
 stem_od   = 28;
@@ -385,11 +392,17 @@ module cover_installed() {
 
 module cover() { cover_installed(); }
 
-// The ring + name, as a 2D shape (debossed name_d deep into the crown)
+// The ring + name (or logo), as a 2D shape (debossed name_d deep into the
+// crown; the multi-colour cover_name inlay fills it)
 name_d = 0.6;
 module name_2d() {
   difference() { circle(r = 23, $fn = 160); circle(r = 22.2, $fn = 160); }
-  if (name != "")
+  if (logo != "")
+    intersection() {
+      resize(logo_size, auto = true) import(logo, center = true);
+      circle(r = 21.4, $fn = 160);           // never into the ring
+    }
+  else if (name != "")
     text(name, size = 6.5, halign = "center", valign = "center",
          font = "Liberation Sans:style=Bold", spacing = 1.25);
 }

@@ -602,7 +602,12 @@ top toward the back. Three parts:
   the other stop). The plug's cable notch is swept by the twist (hidden
   behind the dome). Lugs print on the bed; the grooves' 1.5 mm roofs print
   fine either way up. Wall left behind a groove: 1.65 mm; lip behind it 3 mm.
-  Behind the plug, an ellipsoid dome with 24 radial vents and the name debossed on the crown.
+  Behind the plug, an ellipsoid dome with 24 radial vents and, debossed on
+  the crown inside a fine ring, the idle screen's LION (owner, 2026-12-16:
+  `logo` = tools/logo/la-marzocco-lion.svg, imported, `logo_size` [0, 36]
+  -> ~19 x 36 mm, clipped to r 21.4 so it never meets the ring; its finest
+  lines ~0.7 mm; `logo = ""` puts the `name` text back). It stands upright
+  when the twist-lock is home -- the README's assembly step says so.
   No M4 pair any more: Apollo 2's stand and magnet mount no longer fit.
 - `springs` (flat print, ring down; owner asked for springs to keep the
   display gripped, 2026-12-13): a LOOSE part between the cover's inside
@@ -694,11 +699,11 @@ pieces, ~1.5 min) because OpenSCAD's quick preview colours an
 intersection wrongly; `part="assembly"` stays the quick one-colour-per-part
 preview. Loading in Bambu Studio is untested here (lib3mf reads the files
 cleanly, 0 warnings).
-Re-export after changing them: `openscad -D 'part="shell"' -o shell.stl ...`
-(and "cover", "stem", "fit", and the pieces "shell_bezel", "shell_can",
-"cover_name", "stem_base", "stem_column"), then a mesh->3MF step
-(shell.3mf holds shell + cover; the multicolor files one components
-object per part, no offsets between its pieces). Renders:
+Re-export after changing them: `tools/case_3mf.py` (renders every part and
+piece in parallel, manifold-checks each, writes all six .3mf files;
+`--only <file>` for some, `-D` passes settings through, `--out DIR`
+elsewhere). shell.3mf holds shell + cover; the multicolor files one
+components object per part, no offsets between its pieces. Renders:
 `xvfb-run -a openscad -D 'part="colours"' -o x.png` (docs/img/3d-gauge.png
 and 3d-gauge-back.png are the assembly views).
 
