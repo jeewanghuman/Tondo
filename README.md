@@ -233,64 +233,108 @@ round glass. Power, clock and pin details live in
 
 The case dresses the round display as an espresso machine's pressure gauge: a
 fluted bezel, a deep can with a domed back, a fitting underneath, and a curved
-stem rising from a little drip tray that sits on the Micra's top, toward the
-back, held by magnets. The gauge leans back 20° so the glass faces you. The
-tray houses the speaker from the board's box, which plays up through the slots
-of its grate. The stem is the conduit: the USB‑C cable, the paddle cable and
+stem rising from a round flanged base that sits on the Micra's top, toward
+the back, held by magnets. The can and the base's rim carry a diamond knurl,
+like a machine's knob or a tamper's grip; it prints without supports
+(`knurl_d = 0` in the `.scad` gives a plain finish). The gauge leans back 20° so the glass faces you.
+The base houses a small cavity speaker, which plays up through rings of holes
+laid out like a group head's shower screen. The stem is the conduit: the USB‑C cable, the paddle cable and
 the speaker's wire all run up inside it, so no cable shows.
 
-![The gauge case on its stem and drip tray, from the front](docs/img/3d-gauge.png)
+![The gauge case on its stem and round base, from the front](docs/img/3d-gauge.png)
 
-![From behind: the domed back with its vents, and the cable exit low on the tray](docs/img/3d-gauge-back.png)
+![From behind: the domed back with its vents, and the cable exit low on the base](docs/img/3d-gauge-back.png)
 
 Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
 
 | File | What it is |
 |------|------------|
 | [`esp32-p4-3.4c-shell.scad`](hardware/3d-prints/esp32-p4-3.4c-shell.scad) | The whole design as an editable [OpenSCAD](https://openscad.org/) model — the board's depth, the speaker's size, the lean and the height are settings at the top. |
-| [`esp32-p4-3.4c-shell.3mf`](hardware/3d-prints/esp32-p4-3.4c-shell.3mf) | The gauge's **shell** (bezel and can; print it bezel‑down) and its domed **cover** (print it dome‑up). |
-| [`esp32-p4-3.4c-stem.3mf`](hardware/3d-prints/esp32-p4-3.4c-stem.3mf) | The **tray, stem and collar**, in one piece — print it standing up, no supports. PETG rather than PLA: the Micra's top gets warm (ASA can warp on the solid tray without a heated chamber). |
+| [`esp32-p4-3.4c-shell.3mf`](hardware/3d-prints/esp32-p4-3.4c-shell.3mf) | The gauge's **shell** (bezel and can) and its domed **cover**. Both load the way they print: the shell back edge down, so the bezel's face is a smooth top surface with no plate texture — turn on supports (tree, *on build plate only*) for the glass lip, the one overhang; their marks sit behind the glass's black border. The cover prints dome‑up. |
+| [`esp32-p4-3.4c-springs.3mf`](hardware/3d-prints/esp32-p4-3.4c-springs.3mf) | A small loose **spring ring** that sits between the cover and the board and holds the glass firmly against the front lip — print it flat, no supports (about 10 minutes). |
+| [`esp32-p4-3.4c-stem.3mf`](hardware/3d-prints/esp32-p4-3.4c-stem.3mf) | The **base, stem and collar**, in one piece — print it standing up, no supports. PETG rather than PLA: the Micra's top gets warm (ASA can warp on the solid base without a heated chamber). |
+| [`esp32-p4-3.4c-shell-multicolor.3mf`](hardware/3d-prints/esp32-p4-3.4c-shell-multicolor.3mf), [`esp32-p4-3.4c-stem-multicolor.3mf`](hardware/3d-prints/esp32-p4-3.4c-stem-multicolor.3mf) | The same shell, cover and stem, for a **multi‑colour printer** (Bambu AMS and the like): each is one object made of two parts that you can give different filaments — see *Printing in colour* below. |
 | [`esp32-p4-3.4c-fit-gauge.3mf`](hardware/3d-prints/esp32-p4-3.4c-fit-gauge.3mf) | A 4 mm slice of the case front — print it first (about 10 minutes) to check how the glass fits. |
 | [`tondo-wiring-gasket.3mf`](hardware/3d-prints/tondo-wiring-gasket.3mf) | Optional **wiring gasket** (designed for Apollo 2) — spaces the Micra's cover so the wiring can run underneath it. |
 | [`tondo-stand.3mf`](hardware/3d-prints/tondo-stand.3mf), [`tondo-magnet-mount.3mf`](hardware/3d-prints/tondo-magnet-mount.3mf) | Apollo 2's counter‑top stand and magnet mount, kept for its rectangular shells. They don't fit the gauge case, which has no flat back. |
 
 > [!NOTE]
 > **Sized from a real unit.** The case is drawn for a board 30 mm deep from
-> the front of the glass to the tips of its connectors, and the speaker from
-> Waveshare's box, 100 × 45 × 30 mm, lying flat. If yours differ, set
-> `body_depth` and `spk_w`, `spk_h`, `spk_depth` at the top of the `.scad`
-> file (or `spk_shape = "round"` and `spk_d`) and export each part
+> the front of the glass to the tips of its connectors; the gauge's head is
+> then about 43 mm deep, bezel to dome. The speaker is a 28 × 31 × 15 mm
+> cavity speaker with two screw ears (43 mm across them) and a 160 mm lead,
+> lying face‑up — check that its plug fits the board's 2‑pin PH2.0 speaker
+> header. If yours differ, set `body_depth` and `spk_w`, `spk_h`,
+> `spk_depth`, `spk_ear_l`, `spk_ear_w`, `spk_ear_z` (face to the ears'
+> middle: 7.5, halfway down) and `spk_screw_sp` (between the ears' holes:
+> 36 mm, an estimate; each pilot is a slot that takes ±2 mm, `spk_screw_tol`)
+> at the top of the `.scad` file (or
+> `spk_shape = "round"` and `spk_d`) and export each part
 > (`openscad -D 'part="shell"' -o shell.stl esp32-p4-3.4c-shell.scad`, and the
 > same with `"cover"` and `"stem"`). The slot under the can runs nearly its
 > whole depth and the collar below it is a funnel into the stem, so the USB‑C
 > plug can hang down anywhere along it; if your board's port faces the back
 > rather than down, use a right‑angle USB‑C cable.
 
+**Printing in colour**
+
+The `-multicolor` files split each part where a second colour can start on
+a single layer, so the printer swaps filament once per part, not on every
+layer:
+
+| Part | Its two pieces | Suggested (the pictures above) |
+|------|----------------|------------------|
+| Shell | **bezel**: the front 9 mm: the fluted ring, the glass lip and the front of the fitting · **can**: the rest | silver · black |
+| Cover | **cover** · **name**: an inlay that fills the debossed ring and "TONDO", flush with the crown (the top 0.6 mm) | black · silver |
+| Stem | **base** · **column**: the flare, stem and collar above the base | black · bronze |
+
+In Bambu Studio each part loads as one object with two parts: expand it in
+the *Objects* list and set each part's filament (if a slicer shows the
+pieces as separate objects instead, select a part's two pieces and use
+right‑click → *Assemble*; they're already in place). Keep the support
+filament at *Default*, so the glass lip's supports print in whichever
+colour is loaded and add no swaps. The springs print in one colour; PETG is better for them
+than silk or metallic PLA. Only the name inlay prints two colours on the same
+layer, for its last three layers.
+
 **Putting it together**
 
-1. Turn the tray over. Push the speaker up into its pocket, a big face first;
-   the ribs at its ends hold it, and a dab of hot glue stops a loose one
-   buzzing. Lay its wire along the short channel to the middle and up the
-   stem.
+1. Turn the base over. Push the speaker up into its pocket, face first, its
+   ears in the cross slot and its wire toward the stem, until its ears meet
+   the top of the slot (its face then sits just under the holes; the base
+   allows the ears to be up to 1 mm higher or lower than halfway down). Drive
+   an M2 self‑tapping screw up through each ear into the pilot hole above
+   it — snug, not tight. Lay
+   its wire along the short channel to the middle and up the stem.
 2. Thread the USB‑C cable and the paddle cable up the stem from underneath,
    board end first, and lay them in the channel that leaves the back of the
-   tray.
-3. Plug all three into the board. Slide the board into the shell from behind,
-   its cables passing down through the slot in the fitting, then press the
-   cover in and fit its 4 screws.
-4. Set the fitting on the collar: the two round bosses on the collar's top
-   drop into sockets under the fitting, which square the gauge up. Then drive
-   the 2 screws up through the collar into it.
+   base.
+3. Set the empty shell on the collar, all three cables coming up through the
+   slot in the fitting: the two round bosses on the collar's top drop into
+   sockets under the fitting, which square the gauge up. From inside the can,
+   drive the 2 countersunk screws down through the fitting into the collar
+   (a 2 mm hex key, or a short screwdriver). Their heads sit flush in the
+   can's floor and the board hides them, so no screw shows on the stem.
+4. Plug all three cables into the board and slide it into the shell from
+   behind, the cables folding into the slot. Lay the spring ring in the
+   middle of the board's back, arms up, keeping any loose wires out from
+   under its three pads. The cover twist‑locks, with no
+   screws: hold it with the name turned a twelfth of a turn anticlockwise
+   (seen from behind), push it in until its rim meets the can, and turn it
+   clockwise until the name is level — it tightens over the last few
+   degrees, as it squashes the springs. Turn it back the same way to open
+   the case.
 5. Stand it on the machine's top, toward the back; the magnets hold it, and the
-   machine's top closes the speaker pocket and the channels. The tray is
-   about 111 × 112 mm and 32 mm tall. If the magnets
+   machine's top closes the speaker pocket and the channels. The base is
+   116 mm across and 19 mm tall. If the magnets
    don't hold on your machine, fit 10 mm rubber feet in the same pockets.
 
-As drawn, the top of the bezel stands 198 mm above the machine — check that
-against any cupboard above it. The tall speaker sets most of that; `tilt`
-changes the lean, and `head_h` can come down by under 1 mm before the stem
-has no straight run left. If the speaker's wire doesn't
-reach the board's speaker header, add a PH2.0 extension.
+As drawn, the top of the bezel stands 185 mm above the machine — check that
+against any cupboard above it. `tilt` changes the lean; `head_h` sets the
+stem's height (58 as drawn) and can come down about 1 mm more before the stem
+has no straight run left, or go up for a taller stem. The speaker's 160 mm
+lead has about 85 mm to spare once it reaches the head; if it
+doesn't reach the board's speaker header, add a PH2.0 extension.
 
 This [short video](https://youtube.com/shorts/Ea0IaJ7hjvQ) shows how the
 wiring gasket fits on the machine (with upstream's rectangular display and its
@@ -298,11 +342,10 @@ magnet mount).
 
 Fasteners:
 
-- **Case**: 4 × **M2.5×6 mm** screws through the side of the can into the
-  cover.
-- **Case to stem**: 2 × **M3×12 mm** screws up through the collar into the
-  fitting.
-- **Tray**: 6 × **10 mm × 3 mm** neodymium disc magnets.
+- **Case to stem**: 2 × **M3×16 mm countersunk** (flat‑head) screws, down
+  from inside the can into the collar.
+- **Speaker**: 2 × **M2×6 mm self‑tapping** screws, up through its ears.
+- **Base**: 6 × **10 mm × 3 mm** neodymium disc magnets.
 
 ---
 

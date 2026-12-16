@@ -573,29 +573,84 @@ the .3mf files are exports of it. Since 2026-12-05 it is the GAUGE design
 a sled-and-legs mount and then a plain pedestal): the display dressed as an
 espresso machine's pressure gauge on a curved stem, standing on the Micra's
 top toward the back. Three parts:
-- `shell` (bezel-down print): 96-flute bezel, can, and a flat "fitting" under
+- `shell` (BACK-EDGE-DOWN print since 2026-12-13 -- owner disliked the plate
+  texture on the face; the export is turned that way, `part == "shell"`
+  rotates it): 96-flute bezel (`bezel_l` 9, its back a 45-deg taper to the
+  can so it needs no support), a DIAMOND KNURL round the can (owner found
+  the plain outside dull, 2026-12-13: `knurl_cut()`, a polyhedron of
+  45-deg grooves, 96 round like the flutes, `knurl_d` 0.9 deep, faces ~33
+  deg off the wall so it prints unsupported; it fades out over its last
+  half-diamond, stops 1.5 mm behind the bezel and 2 mm short of the
+  twist-lock grooves (the wall over them keeps 1.65 mm), and spans -40..220
+  deg, clear of where the can flares into the fitting -- the same knurl
+  goes round the base's straight rim), the glass lip the ONE overhang (2.75 mm
+  ring, ~980 mm2: slicer tree supports, build plate only, marks hidden by
+  the glass border), can, and a flat "fitting" under
   the can (a prism along the case axis, so it prints with no overhang) with
   a 20 mm slot into the stem, open to the back edge so the board slides in
   with its cables plugged (it starts `funnel_l` = 15 ahead of the stem's
-  axis, ~5 mm behind the glass), and 2 x M3 pilots, each at the bottom of a 7.4 mm
+  axis, ~5 mm behind the glass), and 2 x M3 countersunk clearance holes down from the can, each through a 7.4 mm
   socket 1.4 deep (the locating key). Glass on a 2.5 mm lip.
 - `cover` (dome-up print, inside face on the bed -- so NO pocket on the
-  inside face; `back_room` adds depth instead): plug held by 4 radial M2.5,
-  an ellipsoid dome with 24 radial vents and the name debossed on the crown.
+  inside face; `back_room` adds depth instead): plug held by a TWIST-LOCK,
+  no screws (owner disliked the 4 radial M2.5s in the can's side,
+  2026-12-13): 3 lugs (`lug_*`, 2 thick, 1.2 proud, 16 deg) at the plug's
+  inner end drop down channels in the can wall `lug_twist` = 30 deg round
+  and turn clockwise-from-behind along grooves whose back face clears the
+  lug by 0.5, then steps down over 6 deg to `lug_squeeze` 0.1 of
+  interference at the locked place (the rim against the can's back edge is
+  the other stop). The plug's cable notch is swept by the twist (hidden
+  behind the dome). Lugs print on the bed; the grooves' 1.5 mm roofs print
+  fine either way up. Wall left behind a groove: 1.65 mm; lip behind it 3 mm.
+  Behind the plug, an ellipsoid dome with 24 radial vents and the name debossed on the crown.
   No M4 pair any more: Apollo 2's stand and magnet mount no longer fit.
-- `stem` (upright print, no supports): a "drip tray" (rounded rectangle,
-  ~111 x 112 x 32, sized from the speaker: `base_h`/`tray_w`/`tray_front`
-  are derived) with 6 magnet pockets behind the speaker, a speaker pocket in
-  front of the stem open UNDERNEATH (the machine's top closes it) under a
-  grate of 2 mm slots (through over the speaker, 1 mm grooves elsewhere),
+- `springs` (flat print, ring down; owner asked for springs to keep the
+  display gripped, 2026-12-13): a LOOSE part between the cover's inside
+  face and the board's back plate -- it can't be on the cover (the cover
+  prints on its inside face, so anything sticking out of it would be under
+  the bed). A ring (r 7..15, `hub_t` 1.6) + 3 arms rising at 45 deg along
+  CHORDS of `spring_r` 11 (not radially, so the part stays within 15 mm
+  of the centre; pads at r 8..14). Owner's photo of the board's back: a
+  flat rectangular plate over the middle (label sticker), the USB-A port
+  ~16 mm below centre, the 40-pin header ~22 mm right -- so the pads land
+  on the plate whichever way the part turns. Measured: glass front to that
+  plate 15 mm (`board_back`) -> 16 mm gap to the cover face;
+  `spring_preload` 1.5. Arm `spring_t` 1.4 x 6 wide x ~22.5 long, PETG:
+  ~1.45 N/mm vertical each (beam theory, 45 deg), ~6.5 N for all three.
+  Arms clear each other by ~3.9 mm.
+- `stem` (upright print, no supports): a ROUND flanged base (`base_d` 116,
+  centred on the stem; `base_h` 19.1 derived from the speaker's depth + `spk_ear_ztol` 2) --
+  the owner asked for the circle back (2026-12-13) after a rectangular
+  "drip tray" (d750b6a..1a8574e). 6 magnet pockets round the rim (the front
+  pair at 225/315 deg sit wider, clear of the ears), a speaker pocket
+  (+ a cross slot for its ears, `spk_ear_*`, up to a ROOF the ears seat
+  against with the face on the screen's skin -- owner, 2026-12-16: the ears
+  sit halfway down the 15 mm box, `spk_ear_z` 7.5 -- with an M2 self-tapper
+  pilot SLOT over each ear hole (`spk_screw_sp` 36 ESTIMATED, hole mid-ear;
+  owner asked for a few mm of tolerance: 1.6 wide, +-`spk_screw_tol` 2 along
+  the ear, the thread bites its sides; an assert keeps it on the ear), 6 mm
+  deep, stopping 1.2 under the screen's dimples; the base is `spk_ear_ztol`
+  2 mm taller (owner, 2026-12-16) so the ears ALWAYS seat on the roof
+  wherever they are within +-1 of halfway, the face hanging 0.25..2.25
+  under the skin (1.25 as drawn) and the box's back >= 0.25 inside the
+  underside (asserted); `flare_h` 7 (was 9) keeps the flare's top where it
+  was, below the stem's bend; the roof is a ~12 mm bridge
+  in the upright print; side ribs split around it; `spk_cy` = as far forward as a 5 mm wall allows, asserted clear
+  of the bore) open UNDERNEATH (the machine's top closes it) under a
+  "shower screen" of 1.5 mm holes in rings (through over the speaker, 1 mm
+  dimples elsewhere),
   a stem (28 OD, 17 bore = a USB-C plug's diagonal) rising straight then
   bending back `tilt` = 20 deg into an ELLIPTICAL collar (44 x shell_h-2,
   taper 16 so every side stays <= 45 deg once leaning 20) whose top is a
   FUNNEL from the shell's slot footprint into the bore -- a plug hanging
-  anywhere along the slot drops into the stem; 2 x M3x12 up through the collar into
-  the fitting, through two 7 mm bosses (1.2 high, chamfered) on the collar's
+  anywhere along the slot drops into the stem; 2 x M3x16 COUNTERSUNK DOWN from inside
+  the empty can (before the board goes in; heads `m3_head_z` just under the
+  bore's lowest point over them) into blind pilots in the collar -- no
+  screw hole shows outside (owner disliked the old from-below seats breaking
+  out of the collar's sides, 2026-12-13) -- through two 7 mm bosses (1.2 high, chamfered) on the collar's
   top that drop into the fitting's sockets and locate the head (`key_*`;
-  ~5.6 mm of thread left in the shell). Channels underneath: speaker -> bore, bore -> an arched exit
+  ~8 mm of thread in the collar). Channels underneath: speaker -> bore (pocket height: the
+  lead may leave the box anywhere up its side), bore -> an arched exit
   at the back. Every cable runs inside the stem. The stem's path is two
   cylinders + ONE rotate_extrude bend meeting in identical 64-gon circles
   (same plane, same vertices); the old chain of hull()ed thin discs met
@@ -604,18 +659,48 @@ top toward the back. Three parts:
   manifold test (every edge in exactly 2 triangles, opposite directions).
 Placement: `head_h` (the fitting's flat above the machine) solves the stem's
 first straight run; an assert fires if it goes negative. Top of the bezel
-198 mm above the machine at the defaults (the 30 mm speaker sets the tray
-height) -- cupboard clearance is the owner's call. MEASURED by the owner
-(2026-12): fit 0.5 good (fit slice printed), board 30 deep incl.
-connectors (`body_depth`), speaker 100 x 45 x 30 lying flat (`spk_*`).
+185 mm above the machine at the defaults (head_h 58 since 2026-12-14, the
+owner asked for a shorter stem; it was 71, a ~16 mm straight run -- now
+0.8 mm since the base grew 2 mm; ~57.2 is the floor, ~184 mm) -- cupboard clearance is the
+owner's call. MEASURED by the owner (2026-12): fit 0.5 good (fit slice
+printed), board 30 deep incl. connectors (`body_depth`). SPEAKER (owner's
+choice, 2026-12-13, from the seller's drawing): a 28 x 31 x 15 cavity
+speaker, ears 43 tip to tip (~11 wide, halfway down the box), 160 mm lead,
+held by 2 x M2 self-tappers through the ears; face up,
+lead toward the stem (~85 mm of lead left at the fitting). It replaced the
+box's 100 x 45 x 30 speaker.
+HEAD DEPTH (owner, 2026-12-13: 51.5 mm was "too deep"): lip 1.6 +
+`body_depth` 30 + `back_room` 1 + the cover's plug `plug_t` 5.5 (inside
+the can; the twist-lock's 2 mm lugs + a 3 mm lip) = a 38.1 can, + the dome (`dome_h` 6 ->
+~5 mm) = ~43 mm. The cover is SOLID (it prints dome-up on its inside
+face, so no pocket), so every mm of dome is pure depth -- keep it low.
 Still unknown: where the USB-C port sits / which way it faces -- the
 slot + funnel cover any downward plug; a back-facing port needs a
-right-angle cable. Stability: the head leans back over the tray, so
-`tray_back` (50) must stay behind the gauge's weight.
+right-angle cable. Stability: the head leans back over the base, so
+`base_d` must keep the gauge's weight inside it.
+MULTI-COLOUR (owner prints on a Bambu P2S + AMS, 2026-12-16): the
+`-multicolor.3mf` files hold the shell, cover and stem each as ONE 3MF core
+`<components>` object whose parts are pieces in shared coordinates, so the
+slicer gives each part its own filament. Every split is on ONE print layer
+(one swap per part): `shell_bezel`/`shell_can` at z = bezel_l (the bezel is
+the back-edge-down print's last 9 mm; the fitting's front 9 mm goes with
+it -- r_flat = r_bezel, so it reads as the bezel's chin), `cover` +
+`cover_name` (an inlay = the deboss, `name_2d()` x `name_d` 0.6, flush with
+the crown), `stem_base`/`stem_column` at base_h + 0.2 (a cut IN the base's
+top face plane leaves zero-thickness slivers -- non-manifold). Suggested
+colours (`c_bezel` silver / `c_body` black / `c_column` bronze) are what
+the docs renders show; `part="colours"` renders them exactly (render()ed
+pieces, ~1.5 min) because OpenSCAD's quick preview colours an
+intersection wrongly; `part="assembly"` stays the quick one-colour-per-part
+preview. Loading in Bambu Studio is untested here (lib3mf reads the files
+cleanly, 0 warnings).
 Re-export after changing them: `openscad -D 'part="shell"' -o shell.stl ...`
-(and "cover", "stem", "fit"), then a mesh->3MF step (shell.3mf holds shell +
-cover). Renders: `xvfb-run -a openscad -o x.png` (docs/img/3d-gauge.png and
-3d-gauge-back.png are the assembly views).
+(and "cover", "stem", "fit", and the pieces "shell_bezel", "shell_can",
+"cover_name", "stem_base", "stem_column"), then a mesh->3MF step
+(shell.3mf holds shell + cover; the multicolor files one components
+object per part, no offsets between its pieces). Renders:
+`xvfb-run -a openscad -D 'part="colours"' -o x.png` (docs/img/3d-gauge.png
+and 3d-gauge-back.png are the assembly views).
 
 ## Support matrix (READ BEFORE TOUCHING ANY BOARD LIST)
 
