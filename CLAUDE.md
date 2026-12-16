@@ -619,7 +619,7 @@ top toward the back. Three parts:
   ~1.45 N/mm vertical each (beam theory, 45 deg), ~6.5 N for all three.
   Arms clear each other by ~3.9 mm.
 - `stem` (upright print, no supports): a ROUND flanged base (`base_d` 116,
-  centred on the stem; `base_h` 17.1 derived from the speaker's depth) --
+  centred on the stem; `base_h` 19.1 derived from the speaker's depth + `spk_ear_ztol` 2) --
   the owner asked for the circle back (2026-12-13) after a rectangular
   "drip tray" (d750b6a..1a8574e). 6 magnet pockets round the rim (the front
   pair at 225/315 deg sit wider, clear of the ears), a speaker pocket
@@ -629,7 +629,12 @@ top toward the back. Three parts:
   pilot SLOT over each ear hole (`spk_screw_sp` 36 ESTIMATED, hole mid-ear;
   owner asked for a few mm of tolerance: 1.6 wide, +-`spk_screw_tol` 2 along
   the ear, the thread bites its sides; an assert keeps it on the ear), 6 mm
-  deep, stopping 1.2 under the screen's dimples; the roof is a ~12 mm bridge
+  deep, stopping 1.2 under the screen's dimples; the base is `spk_ear_ztol`
+  2 mm taller (owner, 2026-12-16) so the ears ALWAYS seat on the roof
+  wherever they are within +-1 of halfway, the face hanging 0.25..2.25
+  under the skin (1.25 as drawn) and the box's back >= 0.25 inside the
+  underside (asserted); `flare_h` 7 (was 9) keeps the flare's top where it
+  was, below the stem's bend; the roof is a ~12 mm bridge
   in the upright print; side ribs split around it; `spk_cy` = as far forward as a 5 mm wall allows, asserted clear
   of the bore) open UNDERNEATH (the machine's top closes it) under a
   "shower screen" of 1.5 mm holes in rings (through over the speaker, 1 mm
@@ -656,7 +661,7 @@ Placement: `head_h` (the fitting's flat above the machine) solves the stem's
 first straight run; an assert fires if it goes negative. Top of the bezel
 185 mm above the machine at the defaults (head_h 58 since 2026-12-14, the
 owner asked for a shorter stem; it was 71, a ~16 mm straight run -- now
-2.8 mm; ~55.2 is the floor, ~182 mm) -- cupboard clearance is the
+0.8 mm since the base grew 2 mm; ~57.2 is the floor, ~184 mm) -- cupboard clearance is the
 owner's call. MEASURED by the owner (2026-12): fit 0.5 good (fit slice
 printed), board 30 deep incl. connectors (`body_depth`). SPEAKER (owner's
 choice, 2026-12-13, from the seller's drawing): a 28 x 31 x 15 cavity

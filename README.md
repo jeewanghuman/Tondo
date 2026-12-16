@@ -278,9 +278,11 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
 **Putting it together**
 
 1. Turn the base over. Push the speaker up into its pocket, face first, its
-   ears in the cross slot and its wire toward the stem, until its face meets
-   the top. Drive an M2 self‑tapping screw up through each ear into the
-   pilot hole above it — snug, not tight. Lay
+   ears in the cross slot and its wire toward the stem, until its ears meet
+   the top of the slot (its face then sits just under the holes; the base
+   allows the ears to be up to 1 mm higher or lower than halfway down). Drive
+   an M2 self‑tapping screw up through each ear into the pilot hole above
+   it — snug, not tight. Lay
    its wire along the short channel to the middle and up the stem.
 2. Thread the USB‑C cable and the paddle cable up the stem from underneath,
    board end first, and lay them in the channel that leaves the back of the
@@ -302,12 +304,12 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
    the case.
 5. Stand it on the machine's top, toward the back; the magnets hold it, and the
    machine's top closes the speaker pocket and the channels. The base is
-   116 mm across and 17 mm tall. If the magnets
+   116 mm across and 19 mm tall. If the magnets
    don't hold on your machine, fit 10 mm rubber feet in the same pockets.
 
 As drawn, the top of the bezel stands 185 mm above the machine — check that
 against any cupboard above it. `tilt` changes the lean; `head_h` sets the
-stem's height (58 as drawn) and can come down about 2 mm more before the stem
+stem's height (58 as drawn) and can come down about 1 mm more before the stem
 has no straight run left, or go up for a taller stem. The speaker's 160 mm
 lead has about 85 mm to spare once it reaches the head; if it
 doesn't reach the board's speaker header, add a PH2.0 extension.

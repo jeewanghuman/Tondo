@@ -73,6 +73,9 @@ spk_ear_l = 43.0;     // tip to tip across the two screw ears (0 = no ears)
 spk_ear_w = 11.0;     // the ears' width, front-back (centred on the box)
 spk_ear_z = 7.5;      // the speaker's face to the middle of its ears (owner: halfway down)
 spk_ear_t = 1.2;      // the ears' thickness
+spk_ear_ztol = 2;     // the ears may sit anywhere in this window round spk_ear_z
+                      // (+-1): the base is this much taller, and the speaker
+                      // hangs from its ears with its face just under the screen
 spk_screw_sp = 36;    // between the ears' screw holes, centre to centre (estimated:
                       // each hole in the middle of its 7.5 mm ear -- measure yours)
 spk_screw_tol = 2;    // ...give or take this much: each pilot is a slot along the ear
@@ -137,12 +140,17 @@ $fn = 160;
 spk_x    = spk_shape == "round" ? spk_d + spk_fit : spk_w + spk_fit;
 spk_y    = spk_shape == "round" ? spk_d + spk_fit : spk_h + spk_fit;
 screen_t = 1.6;                            // the screen's skin over the speaker
-base_h   = max(14, spk_depth + 0.5 + screen_t);
+base_h   = max(14, spk_depth + 0.5 + spk_ear_ztol + screen_t);
 r_base   = base_d / 2;
 spk_cy   = -(sqrt(pow(r_base - 5, 2) - pow(spk_x / 2, 2)) - spk_y / 2);
-// the ears' slot stops under a roof at the ears' top face (speaker face up
-// against the screen's skin at base_h - screen_t), 0.3 spare
-ear_roof    = base_h - screen_t - spk_ear_z + spk_ear_t / 2 + 0.3;
+// the ears' slot stops under a roof the ears always reach first: with them
+// at the far end of the window the face still clears the screen's skin
+// (base_h - screen_t) by 0.25, at the near end the speaker's back stays
+// 0.25 inside the base's underside
+ear_roof    = base_h - screen_t - (spk_ear_z + spk_ear_ztol / 2) + spk_ear_t / 2 - 0.25;
+spk_face_z  = ear_roof - spk_ear_t / 2 + spk_ear_z;   // the face, ears as drawn
+assert(ear_roof - spk_ear_t / 2 + spk_ear_z - spk_ear_ztol / 2 - spk_depth >= 0,
+       "the speaker would hang out of the base's underside");
 spk_pilot_l = base_h - 1 - 1.2 - ear_roof;  // stops 1.2 under the screen's dimples
 assert(spk_ear_z + spk_ear_t / 2 <= spk_depth, "the ears are below the speaker");
 assert(spk_pilot == 0 || spk_pilot_l >= 4, "too little above the ears for the screws");
@@ -478,6 +486,9 @@ module place_fitting() {
 
 edge_r  = 4;
 flare_r = 22;                              // where the base flares up into the stem
+flare_h = 7;                               // ...and how high: its top stays below
+                                           // where the stem has bent back enough
+                                           // to leave its edge outside
 
 module base_body() {
   hull() {
@@ -487,9 +498,9 @@ module base_body() {
   }
   // a concave flare from the base's top into the stem
   translate([0, 0, base_h - 0.01]) rotate_extrude($fn = 96) difference() {
-    square([flare_r, 9]);
+    square([flare_r, flare_h]);
     // its top edge ends 0.6 inside the stem, so the two never meet edge-on
-    translate([flare_r, 9]) scale([(flare_r - stem_od / 2 + 0.6) / 9, 1]) circle(r = 9, $fn = 48);
+    translate([flare_r, flare_h]) scale([(flare_r - stem_od / 2 + 0.6) / flare_h, 1]) circle(r = flare_h, $fn = 48);
   }
 }
 
@@ -522,8 +533,9 @@ module stem() {
     // the speaker's pocket, open underneath
     translate([0, 0, -1]) linear_extrude(base_h - screen_t + 1) speaker_pocket_2d();
     // ...with a slot for its screw ears, up from underneath to a roof the
-    // ears seat against with the speaker's face on the screen's skin (0.3
-    // spare, so the face seats first), and a pilot over each ear's hole: two
+    // ears seat against (the face hangs just under the screen's skin, so the
+    // ears' height may be off by spk_ear_ztol / 2 either way), and a pilot
+    // over each ear's hole: two
     // M2 self-tappers, driven up from below, hold it
     if (spk_ear_l > 0) {
       translate([-(spk_ear_l / 2 + spk_fit), spk_cy - (spk_ear_w + 1) / 2, -1])
@@ -565,7 +577,7 @@ module stem() {
 // ---------------------------------------------------------------- views
 
 module speaker_dummy() {
-  z0 = base_h - screen_t - spk_depth - 0.1;
+  z0 = spk_face_z - spk_depth;
   translate([0, 0, z0]) linear_extrude(spk_depth) translate([0, spk_cy])
     if (spk_shape == "round") circle(d = spk_d);
     else square([spk_w, spk_h], center = true);
