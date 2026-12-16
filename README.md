@@ -269,9 +269,13 @@ Print files live in [`hardware/3d-prints/`](hardware/3d-prints/):
 > middle: 7.5, halfway down) and `spk_screw_sp` (between the ears' holes:
 > 36 mm, an estimate; each pilot is a slot that takes ±2 mm, `spk_screw_tol`)
 > at the top of the `.scad` file (or
-> `spk_shape = "round"` and `spk_d`) and export each part
-> (`openscad -D 'part="shell"' -o shell.stl esp32-p4-3.4c-shell.scad`, and the
-> same with `"cover"` and `"stem"`). The slot under the can runs nearly its
+> `spk_shape = "round"` and `spk_d`) and rebuild the print files with
+> `tools/case_3mf.py` (needs [OpenSCAD](https://openscad.org/); it renders
+> every part and writes the `.3mf` files, the multi‑colour ones included).
+> The crown carries the idle screen's lion: set `logo` to another SVG of
+> filled shapes (and `logo_size`), or to `""` for the name instead, or pass
+> it without editing anything:
+> `tools/case_3mf.py -D 'logo=""' --out ~/my-case`. The slot under the can runs nearly its
 > whole depth and the collar below it is a funnel into the stem, so the USB‑C
 > plug can hang down anywhere along it; if your board's port faces the back
 > rather than down, use a right‑angle USB‑C cable.
@@ -285,7 +289,7 @@ layer:
 | Part | Its two pieces | Suggested (the pictures above) |
 |------|----------------|------------------|
 | Shell | **bezel**: the front 9 mm: the fluted ring, the glass lip and the front of the fitting · **can**: the rest | silver · black |
-| Cover | **cover** · **name**: an inlay that fills the debossed ring and "TONDO", flush with the crown (the top 0.6 mm) | black · silver |
+| Cover | **cover** · **name**: an inlay that fills the debossed ring and lion, flush with the crown (the top 0.6 mm) | black · silver |
 | Stem | **base** · **column**: the flare, stem and collar above the base | black · bronze |
 
 In Bambu Studio each part loads as one object with two parts: expand it in
@@ -294,7 +298,7 @@ pieces as separate objects instead, select a part's two pieces and use
 right‑click → *Assemble*; they're already in place). Keep the support
 filament at *Default*, so the glass lip's supports print in whichever
 colour is loaded and add no swaps. The springs print in one colour; PETG is better for them
-than silk or metallic PLA. Only the name inlay prints two colours on the same
+than silk or metallic PLA. Only the lion inlay prints two colours on the same
 layer, for its last three layers.
 
 **Putting it together**
@@ -319,9 +323,9 @@ layer, for its last three layers.
    behind, the cables folding into the slot. Lay the spring ring in the
    middle of the board's back, arms up, keeping any loose wires out from
    under its three pads. The cover twist‑locks, with no
-   screws: hold it with the name turned a twelfth of a turn anticlockwise
+   screws: hold it with the lion turned a twelfth of a turn anticlockwise
    (seen from behind), push it in until its rim meets the can, and turn it
-   clockwise until the name is level — it tightens over the last few
+   clockwise until the lion stands upright — it tightens over the last few
    degrees, as it squashes the springs. Turn it back the same way to open
    the case.
 5. Stand it on the machine's top, toward the back; the magnets hold it, and the
