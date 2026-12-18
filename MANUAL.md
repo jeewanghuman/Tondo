@@ -17,7 +17,7 @@ row of three buttons at the bottom switches between **Home**, **Settings** and
 - [Settings → Scale](#settings-scale) — Bluetooth · Shot settings (→ Graph) ·
   Device settings · Per‑scale nuances
 - [Settings → Tondo](#settings-device) — Display · Sound · Time & date · WiFi ·
-  Backup · Root page
+  Grinder · Backup · Root page
 - [Stats](#stats-section) — Brew/Steam history · History · Info
 - [Phone page](#phone-page) — tondo.local: Live · History · Trends ·
   Settings · the PIN · Add to Home Screen
@@ -45,8 +45,10 @@ Home
 ├─ [Milk]     → milk sheet: milk for the pitcher by weight  (scale paired)
 ├─ [shot-mode pill]  Auto shot → Shot detect → Manual       (scale paired)
 ├─ Ready alert: green screen + check when a warm-up ends (tap to dismiss)
+├─ Grinder ready: after the grinder's knob press → Not now · Start shot
+│  (Grinder link on)
 └─ During a shot: progress ring · weight · timer + target · flow graph
-   (g/s ↔ g) · Reset
+   (g/s ↔ g) · Reset (· Stop, for a shot started from the screen)
 
 Settings
 ├─ Micra
@@ -68,6 +70,7 @@ Settings
 │  │               · Phone page (tondo.local) · Phone PIN (↻ = new PIN)
 │  │               · Auto time (NTP) · Check for updates (Off/Boot/Daily/Hourly)
 │  │                 → notice → Install now · Beta updates
+│  ├─ Grinder     — Grinder link · Use its drink weight · Address · Status
 │  └─ Backup      — On the card · Back up to card · Restore from card
 └─ Lock display for cleaning  → 30 s touch lock
 
@@ -316,7 +319,9 @@ switches back once the review ends.
   widens as the shot runs on (see **Window growth**); when the shot ends it
   freezes for review (see **Review hold**).
 - ⑥ **Shot pill** — disabled while the shot runs, then **Reset** during the
-  review: tap it to go back to the idle view early.
+  review: tap it to go back to the idle view early. A shot started with
+  **Start shot** on the [grinder notice](#grinder) shows **Stop** here instead,
+  to end it early.
 
 ### Shot lifecycle notes (all modes)
 
@@ -545,8 +550,8 @@ machine is already warming up when you arrive.
 
 ## Settings → Tondo
 
-Short sub‑pages — **Display**, **Sound**, **Time & date**, **WiFi** and
-**Backup** — so each page fits on the round screen with little to no
+Short sub‑pages — **Display**, **Sound**, **Time & date**, **WiFi**,
+**Grinder** and **Backup** — so each page fits on the round screen with little to no
 scrolling.
 
 ### Display
@@ -731,6 +736,69 @@ history is always reachable.
   To go back sooner, reflash the stable release from the
   [web flasher](https://jeewanghuman.github.io/Tondo/); your settings
   and history are kept.
+
+<a id="grinder"></a>
+
+### Grinder
+
+![Grinder settings](docs/img/manual/device-grinder.png)
+
+For a **Mahlkönig E64 WS**. Its Grind‑by‑Sync feature adjusts the grind on
+its own, from how long each shot took — but it needs to hear from the
+espresso machine. Tondo stands in for that machine, so the grinder reads
+Tondo's shots (time and grams) over WiFi and moves its burrs for the next
+dose.
+
+- ① **Grinder link** *(default off)* — answer the grinder. Off, Tondo
+  ignores it.
+- ② **Use its drink weight** *(default on)* — when you grind, the grinder
+  sends its recipe's drink weight, and Tondo makes that the shot's **Target**
+  (5–120 g). A weight that arrives while a shot is running waits until that
+  shot ends. Off, the Target is only ever set on Tondo.
+- ③ **Address** — the IP address to type into the grinder. It reads **Needs
+  WiFi** until Tondo is connected. Set your router to always give Tondo the
+  same address, or the link breaks when the address changes.
+- ④ **Status** — **Connected** while the grinder is checking in (every two
+  seconds), otherwise **Waiting for the grinder**.
+
+**Setting up the grinder.** On the E64 WS, open **GBS Coffee Machines**, turn
+on **Enable Xenia**, and enter the address from ③ (port 80 if it asks). Its
+**Xenia Diagnosis** screen should then read **Connected**. Give your recipe
+a target shot time, as for any Grind‑by‑Sync recipe.
+
+**Making a shot.** Grind, then press the grinder's knob to say the dose is
+ready. Tondo shows **Grinder ready**, waking the screen if it was asleep:
+
+<p align="center">
+  <img src="docs/img/manual/grinder-notice.png" width="60%" alt="The Grinder ready notice">
+</p>
+
+Lock in the portafilter and tap **Start shot**. Tondo opens the paddle and
+stops the shot at the target weight, exactly like an **Auto shot**. Home's
+shot pill reads **Stop** while it runs, so you can end it early. Lifting
+the paddle yourself also works, and so does stopping with the paddle while
+the shot runs. **Not now**, or a tap outside the card, closes the notice; it
+also closes when a shot starts, or after two minutes.
+
+**Start shot** needs the wired paddle, **Auto shot** mode and the scale. If
+one is missing, the notice says which and the button is greyed. You can
+still start with the paddle.
+
+A few things worth knowing:
+
+- **The grinder only learns from shots it asked for** — press the knob
+  before the shot starts. A shot started without the knob press is a
+  flush to the grinder, and it skips it.
+- **It ignores shots of 10 s or less, or longer than 80 s.** A shot cut short
+  is reported as cancelled, so it doesn't learn from half a shot.
+- **The grinder won't grind while the Micra warms up.** Tondo reports the
+  real brew boiler temperature, and the grinder waits until it is within
+  2 °C of the set point. The same goes for standby.
+- **The grinder can't start a shot.** Its knob press only opens the notice;
+  the shot always starts with your tap on Tondo, or the paddle.
+- **No PIN.** The grinder has no way to send one. In return its link can only
+  report shots, set the target and open the notice. Requests from a web
+  browser are refused, so a web page can't pretend to be the grinder.
 
 ### Backup
 

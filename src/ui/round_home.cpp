@@ -691,8 +691,10 @@ void update_round_home(HomeWidgets& w, const core::MachineSnapshot& state,
   // colour; keep the glass fill under them (Reset reads as the call to act).
   // (Not while a flash animation owns the fill — see set_shot_flash_fill.)
   if (w.shot_btn != nullptr && w.shot_flash_count <= 0 && w.stop_flash_count <= 0) {
-    ui::glass::set_tone(w.shot_btn, brew.phase == core::ShotPhase::kReview ? Tone::kBright
-                                                                           : Tone::kClear);
+    ui::glass::set_tone(w.shot_btn,
+                        brew.phase == core::ShotPhase::kReview || brew.soft_shot
+                            ? Tone::kBright
+                            : Tone::kClear);
   }
 }
 

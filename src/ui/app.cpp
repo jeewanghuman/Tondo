@@ -528,6 +528,25 @@ void on_shot_sounds_switch(lv_event_t* e) {
   static_cast<ui::App*>(lv_event_get_user_data(e))
       ->set_shot_sounds(lv_obj_has_state(sw, LV_STATE_CHECKED));
 }
+void on_grinder_switch(lv_event_t* e) {
+  auto* sw = static_cast<lv_obj_t*>(lv_event_get_target(e));
+  static_cast<ui::App*>(lv_event_get_user_data(e))
+      ->set_grinder_link(lv_obj_has_state(sw, LV_STATE_CHECKED));
+}
+void on_grinder_target_switch(lv_event_t* e) {
+  auto* sw = static_cast<lv_obj_t*>(lv_event_get_target(e));
+  static_cast<ui::App*>(lv_event_get_user_data(e))
+      ->set_grinder_target(lv_obj_has_state(sw, LV_STATE_CHECKED));
+}
+void on_grinder_start(lv_event_t* e) {
+  static_cast<ui::App*>(lv_event_get_user_data(e))->grinder_start_shot();
+}
+void on_grinder_not_now(lv_event_t* e) {
+  static_cast<ui::App*>(lv_event_get_user_data(e))->dismiss_modal();
+}
+void on_grinder_notice_bg(lv_event_t* e) {
+  static_cast<ui::App*>(lv_event_get_user_data(e))->grinder_notice_tap(e);
+}
 void on_milk_sounds_switch(lv_event_t* e) {
   auto* sw = static_cast<lv_obj_t*>(lv_event_get_target(e));
   static_cast<ui::App*>(lv_event_get_user_data(e))
@@ -1011,6 +1030,8 @@ void App::build(core::IMachine& machine, core::IProvisioner& provisioner,
   // checks the cached setting, so the switch takes effect immediately.
   click_sound_on_ = display_->click_sound();
   shot_sounds_on_ = display_->shot_sounds();
+  grinder_on_ = display_->grinder_link();
+  grinder_target_on_ = display_->grinder_target();
   milk_sounds_on_ = display_->milk_sounds();
   alert_sounds_on_ = display_->alert_sounds();
   ready_chime_vol_ = display_->ready_chime_volume();
@@ -1411,9 +1432,11 @@ void App::build(core::IMachine& machine, core::IProvisioner& provisioner,
         {settings_.shot_sounds_switch, shot_sounds_on_, on_shot_sounds_switch},
         {settings_.milk_sounds_switch, milk_sounds_on_, on_milk_sounds_switch},
         {settings_.alert_sounds_switch, alert_sounds_on_, on_alert_sounds_switch},
+        {settings_.grinder_switch, grinder_on_, on_grinder_switch},
+        {settings_.grinder_target_switch, grinder_target_on_, on_grinder_target_switch},
     };
     for (const auto& s : kEventSwitches) {
-      if (s.sw == nullptr) continue;  // audio boards only
+      if (s.sw == nullptr) continue;  // the sound ones: audio boards only
       if (s.on) lv_obj_add_state(s.sw, LV_STATE_CHECKED);
       lv_obj_add_event_cb(s.sw, s.cb, LV_EVENT_VALUE_CHANGED, this);
     }
@@ -1642,6 +1665,7 @@ void App::refresh() {
   scale_battery_poll();  // ...and a scale battery that has run low
   link_sounds_poll();    // ...and the scale or the machine coming and going
   milk_poll();           // the Milk sheet closes itself on a shot or when left
+  grinder_poll();        // the grinder notice's upkeep (before remote_poll opens one)
   remote_poll();         // the phone page: apply what it posted, publish state
   // Round glass: keep rows built after the tab (scan results, history list,
   // modal content) glassy. Last, so rows this tick's updates just added are
@@ -1881,6 +1905,19 @@ void App::set_shot_sounds(bool on) {
   if (on) play_cue(core::Cue::ShotDone);
 }
 
+void App::set_grinder_link(bool on) {
+  grinder_on_ = on;
+  if (display_ != nullptr) display_->set_grinder_link(on);
+  if (!on && grinder_notice_ != nullptr) close_modal();
+  grinder_heard_ = false;  // Status starts again from "Waiting"
+}
+
+void App::set_grinder_target(bool on) {
+  grinder_target_on_ = on;
+  if (display_ != nullptr) display_->set_grinder_target(on);
+  if (!on) grinder_pending_target_ = 0;
+}
+
 void App::set_milk_sounds(bool on) {
   milk_sounds_on_ = on;
   if (display_ != nullptr) display_->set_milk_sounds(on);
@@ -1994,6 +2031,19 @@ void App::remote_publish() {
       remote_->set_update_notes(u.notes);
     }
   }
+  // The grinder link: Tondo as the E64 WS's Xenia (core/grinder.h).
+  {
+    core::GrinderInput gi;
+    gi.machine_on = l.link == core::Link::Connected && l.on;
+    gi.brew_c = l.brew_c;
+    gi.brew_set = l.brew_set;
+    gi.phase = l.phase;
+    gi.shot_ms = l.shot_ms;
+    gi.shot_g = l.shot_g;
+    grinder_.update(lv_tick_get(), gi);
+    l.grinder_enabled = grinder_on_;
+    l.grinder = grinder_.mako();
+  }
   l.can_dim = display_ != nullptr && display_->supports_brightness();
   l.has_sound = sound_ != nullptr && sound_->available();
   using RS = core::RemoteSetting;
@@ -2083,6 +2133,29 @@ void App::remote_apply(const core::RemoteCmd& c) {
       }
       return;
     }
+    case K::kGrinderRatio: {
+      if (!grinder_on_) return;
+      const int w = static_cast<int>(std::lround(c.value));
+      grinder_weight_ = w;
+      grinder_.set_ratio(w, c.aux);
+      const float t = core::grinder_target_g(w);
+      if (!grinder_target_on_ || t <= 0) return;
+      // Never move the target under a running shot (its auto-stop reads it):
+      // a dose ground for the next cup waits for this one to finish.
+      if (brew_ != nullptr && core::shot_in_flight(brew_->snapshot())) {
+        grinder_pending_target_ = t;
+        return;
+      }
+      grinder_pending_target_ = 0;
+      if (t != settings_.target_g) {
+        settings_.target_g = t;
+        target_adjust(0);  // labels + the controller, as a tap would
+      }
+      return;
+    }
+    case K::kGrinderReady:
+      if (grinder_on_) open_grinder_notice();
+      return;
   }
 }
 
@@ -2572,6 +2645,10 @@ void App::screensaver_tick() {
   // Nor is the Milk sheet: nobody touches the glass while pouring. It closes
   // itself once left alone (milk_poll), and the timeout runs from there.
   if (milk_arc_ != nullptr) {
+    lv_display_trigger_activity(nullptr);
+  }
+  // Nor is the grinder notice: the owner is at the machine with a full basket.
+  if (grinder_notice_ != nullptr) {
     lv_display_trigger_activity(nullptr);
   }
   const int mins = settings_.screen_timeout_min;
@@ -3278,6 +3355,12 @@ void App::update_result_poll() {
 void App::shot_button() {
   if (brew_ == nullptr) return;
   const core::BrewSnapshot b = brew_->snapshot();
+  // A shot Tondo started itself: the pill reads Stop (update_home).
+  if (b.soft_shot) {
+    brew_->stop_shot();
+    refresh();
+    return;
+  }
   // Guard against a tap sneaking through while the button is disabled mid-shot
   // (state applied on the 2 Hz refresh, so there's a small window).
   if (b.phase == core::ShotPhase::kBrewing || b.phase == core::ShotPhase::kSettling) return;
@@ -3799,6 +3882,7 @@ void App::close_modal() {
   backup_wifi_switch_ = nullptr;  // all three live on the backup modal's card
   backup_token_switch_ = nullptr;
   backup_note_ = nullptr;
+  grinder_notice_ = grinder_notice_text_ = grinder_start_btn_ = nullptr;
   if (modal_ != nullptr) {
     lv_obj_delete(modal_);
     modal_ = nullptr;
@@ -5085,6 +5169,22 @@ void App::update_settings_view() {
     }
   }
 
+  // Grinder page: the address to type into the grinder, and whether one is
+  // polling (every 2 s while it is).
+  if (settings_.grinder_address != nullptr) {
+    char buf[64];
+    const bool up = network_ != nullptr && network_->status() == core::NetState::Connected;
+    if (up) std::snprintf(buf, sizeof(buf), "%s", network_->ip());
+    else std::snprintf(buf, sizeof(buf), "Needs WiFi");
+    ui::set_text(settings_.grinder_address, buf);
+    ui::set_text_color(settings_.grinder_address, up ? ui::theme::text() : ui::theme::muted());
+    const bool heard = grinder_on_ && grinder_heard_ &&
+                       lv_tick_elaps(grinder_heard_ms_) < kGrinderQuietMs;
+    const char* st = !grinder_on_ ? "Off" : heard ? "Connected" : "Waiting for the grinder";
+    ui::set_text(settings_.grinder_status, st);
+    ui::set_text_color(settings_.grinder_status, heard ? ui::theme::ok() : ui::theme::muted());
+  }
+
   // Backup page: say what is actually on the card, and grey Restore when there
   // is nothing to restore (or the backup outranks this firmware).
   if (backup_ != nullptr && settings_.backup_status != nullptr) {
@@ -5928,6 +6028,153 @@ void App::milk_tick() {
     lv_obj_set_style_arc_color(milk_arc_, lv_color_hex(ink), LV_PART_INDICATOR);
     lv_obj_set_style_text_color(milk_status_, lv_color_hex(tone == 0 ? 0xFFFFFF : ink), 0);
   }
+}
+
+// --- grinder link --------------------------------------------------------------
+// The E64 WS's knob press after a grind (POST /api/v2/scripts/execute) lands
+// here. On a real Xenia it starts the pump; here it only asks: the notice's
+// Start shot is a touch at the machine (core/remote.h: NEVER A SHOT from the
+// network). The grinder only learns from a shot it asked for, so the shot
+// must begin AFTER the knob press: Start shot, or the paddle, both count.
+namespace {
+const char* grinder_reason_text(core::ShotStart r) {
+  switch (r) {
+    case core::ShotStart::kReady:    return nullptr;
+    case core::ShotStart::kNoRelay:
+      return "Start shot needs the wired paddle (Settings > Micra > Controls). "
+             "Lift the paddle to start.";
+    case core::ShotStart::kNotAuto:
+      return "Start shot works in Auto shot. Lift the paddle to start, or set "
+             "the shot pill to Auto shot.";
+    case core::ShotStart::kNoScale:
+      return "Start shot needs the scale, to stop at the weight. Connect it, "
+             "or lift the paddle to start.";
+    case core::ShotStart::kStandby:  return "The Micra is in standby. Turn it on first.";
+    case core::ShotStart::kBusy:     return "Tondo is busy: wait for it to finish.";
+    case core::ShotStart::kPaddleOn: return "The paddle is already up.";
+  }
+  return nullptr;
+}
+}  // namespace
+
+void App::open_grinder_notice() {
+  // Never over a cleaning lock or backflush cover (it would let touches
+  // through them), or another notice the owner is in the middle of.
+  if (clean_lock_overlay_ != nullptr || bf_overlay_ != nullptr) return;
+  if (modal_ != nullptr && grinder_notice_ == nullptr) {
+    show_toast("Grinder ready. Lift the paddle to start.");
+    return;
+  }
+  lv_display_trigger_activity(nullptr);  // wake, as the ready alert does
+  screensaver_tick();
+  stop_ready_alert();
+  close_dial();  // the dial / steam / Milk sheets (Milk lends the scale away)
+
+  lv_obj_t* card = open_modal_card("Grinder ready");
+  grinder_notice_ = modal_;
+  grinder_notice_since_ = lv_tick_get();
+  // A tap on the dimmed glass outside the card closes it.
+  lv_obj_add_flag(modal_, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_event_cb(modal_, on_grinder_notice_bg, LV_EVENT_CLICKED, this);
+
+  char head[64];
+  const float target = brew_ != nullptr ? brew_->snapshot().target_weight_g : settings_.target_g;
+  std::snprintf(head, sizeof(head), "Target %.0f g", static_cast<double>(target));
+  lv_obj_t* t = lv_label_create(card);
+  lv_label_set_text(t, head);
+  lv_obj_set_style_text_color(t, lv_color_hex(ui::theme::text()), 0);
+  lv_obj_set_style_text_font(t, ui::font_dp(36), 0);
+
+  grinder_notice_text_ = lv_label_create(card);
+  lv_obj_set_width(grinder_notice_text_, lv_pct(100));
+  lv_label_set_long_mode(grinder_notice_text_, LV_LABEL_LONG_WRAP);
+  lv_obj_set_style_text_align(grinder_notice_text_, LV_TEXT_ALIGN_CENTER, 0);
+  lv_obj_set_style_text_color(grinder_notice_text_, lv_color_hex(ui::theme::muted()), 0);
+  lv_obj_set_style_text_font(grinder_notice_text_, ui::font_dp(16), 0);
+  lv_label_set_text(grinder_notice_text_, "");
+
+  lv_obj_t* row = modal_button_row(card);
+  lv_obj_t* later = modal_button(row, "Not now", ui::theme::rail(), on_grinder_not_now, this);
+  grinder_start_btn_ =
+      modal_button(row, "Start shot", ui::theme::accent(), on_grinder_start, this);
+  if (row != card) {
+    for (lv_obj_t* b : {later, grinder_start_btn_}) lv_obj_set_flex_grow(b, 1);
+  }
+  grinder_notice_reason_ = -1;
+  grinder_notice_refresh();
+}
+
+void App::grinder_notice_refresh() {
+  if (grinder_notice_ == nullptr || brew_ == nullptr) return;
+  const core::ShotStart r = brew_->snapshot().shot_start;
+  if (static_cast<int>(r) == grinder_notice_reason_) return;  // write on change only
+  grinder_notice_reason_ = static_cast<int>(r);
+  const char* why = grinder_reason_text(r);
+  lv_label_set_text(grinder_notice_text_,
+                    why != nullptr ? why
+                                   : "Lock in the portafilter and start. Tondo stops "
+                                     "the shot at the weight.");
+  if (why == nullptr) lv_obj_remove_state(grinder_start_btn_, LV_STATE_DISABLED);
+  else lv_obj_add_state(grinder_start_btn_, LV_STATE_DISABLED);
+}
+
+void App::grinder_notice_tap(lv_event_t* e) {
+  // Only the overlay itself: a tap on the card or its buttons isn't "outside".
+  if (lv_event_get_target(e) != lv_event_get_current_target(e)) return;
+  close_modal();
+}
+
+void App::grinder_start_shot() {
+  if (brew_ == nullptr || grinder_notice_ == nullptr) return;
+  if (brew_->start_shot() != core::ShotStart::kReady) {
+    grinder_notice_refresh();  // something changed under it: say what
+    return;
+  }
+  close_modal();
+  if (tabview_ != nullptr) lv_tabview_set_active(tabview_, 0, LV_ANIM_OFF);  // Home
+  refresh();
+}
+
+void App::grinder_poll() {
+  // A weight the grinder sent mid-shot becomes the target once the shot ends.
+  if (grinder_pending_target_ > 0 && brew_ != nullptr &&
+      !core::shot_in_flight(brew_->snapshot())) {
+    if (grinder_on_ && grinder_target_on_ && grinder_pending_target_ != settings_.target_g) {
+      settings_.target_g = grinder_pending_target_;
+      target_adjust(0);
+    }
+    grinder_pending_target_ = 0;
+  }
+  // Is a grinder talking to us? (Settings > Tondo > Grinder > Status.)
+  if (remote_ != nullptr) {
+    const uint32_t polls = remote_->grinder_polls();
+    if (polls != grinder_polls_seen_) {
+      grinder_polls_seen_ = polls;
+      grinder_heard_ms_ = lv_tick_get();
+      grinder_heard_ = true;
+    }
+  }
+  if (grinder_notice_ == nullptr) return;
+  // The shot began (Start shot, or the paddle): the notice has done its job.
+  // Left alone, it gives up after kGrinderNoticeMs.
+  if ((brew_ != nullptr && core::shot_in_flight(brew_->snapshot())) ||
+      lv_tick_elaps(grinder_notice_since_) >= kGrinderNoticeMs) {
+    close_modal();
+    return;
+  }
+  grinder_notice_refresh();
+}
+
+void App::pose_grinder_notice(int weight_g) {
+  grinder_on_ = true;
+  if (weight_g > 0) {
+    core::RemoteCmd c;
+    c.kind = core::RemoteCmdKind::kGrinderRatio;
+    c.value = static_cast<float>(weight_g);
+    c.aux = 2;
+    remote_apply(c);
+  }
+  open_grinder_notice();
 }
 
 void App::milk_poll() {

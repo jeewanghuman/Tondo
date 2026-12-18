@@ -127,6 +127,11 @@ class Config {
   void set_milk_sounds(bool on);
   bool alert_sounds() const;
   void set_alert_sounds(bool on);
+  // Grinder link (IDisplaySettings::grinder_link / grinder_target).
+  bool grinder_link() const;
+  void set_grinder_link(bool on);
+  bool grinder_target() const;
+  void set_grinder_target(bool on);
 
   // WiFi station (home network join + NTP time sync). Credentials are entered via
   // the setup portal; timezone/NTP server via Settings.

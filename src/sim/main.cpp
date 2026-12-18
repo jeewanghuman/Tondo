@@ -6,6 +6,7 @@
 
 #include "core/remote.h"
 #include <cstdio>
+#include <cstring>
 #include "lvgl.h"
 #include "src/core/lv_obj_draw_private.h"  // lv_obj_get_ext_draw_size (saver check)
 #include <filesystem>
@@ -81,7 +82,8 @@ bool render(core::IMachine& machine, core::IProvisioner& provisioner,
             bool join_modal = false, bool screensaver = false,
             bool update_modal = false, core::IUpdateSource* updates = nullptr,
             core::ISettingsBackup* backup = nullptr, int backup_modal = 0,
-            int round_sheet = 0, bool ready_alert = false, bool scale_battery = false) {
+            int round_sheet = 0, bool ready_alert = false, bool scale_battery = false,
+            int grinder_notice_g = 0) {
   std::filesystem::path p(out_path);
   if (p.has_parent_path()) std::filesystem::create_directories(p.parent_path());
 
@@ -144,6 +146,9 @@ bool render(core::IMachine& machine, core::IProvisioner& provisioner,
   }
   if (ready_alert) app.pose_ready_alert();  // the end-of-warm-up cover
   if (scale_battery) app.scale_battery_poll();  // a low scale battery's toast
+  // The grinder's knob press, after a brewratio of that many grams (-1: the
+  // notice alone).
+  if (grinder_notice_g != 0) app.pose_grinder_notice(grinder_notice_g);
   display.render_frame();
   // (The Clock idle screen has no bouncing artwork to check.)
   if (screensaver &&
@@ -193,13 +198,14 @@ int main() {
                bool log_modal = false, uint32_t unwired_midshot_ms = 0,
                bool toast = false, bool join_modal = false, bool screensaver = false,
                bool update_modal = false, int backup_modal = 0, int round_sheet = 0,
-               bool ready_alert = false, bool scale_battery = false) {
+               bool ready_alert = false, bool scale_battery = false,
+               int grinder_notice_g = 0) {
     return render(machine, provisioner, battery, disp, clock, history, scale,
                   scale_provisioner, brew, network, shots, s, path, tab, sec, modal, theme,
                   stats, clean_lock, shot_id, history_ym, backflush, log_modal,
                   unwired_midshot_ms, toast, join_modal, screensaver, update_modal,
                   &updates, &backup, backup_modal, round_sheet, ready_alert,
-                  scale_battery);
+                  scale_battery, grinder_notice_g);
   };
   // A round (3.4C) render posed outside the round block below, for the manual:
   // same fake state as the rectangular twin beside it, without a battery.
@@ -244,6 +250,100 @@ int main() {
       ok = false;
     }
   }
+  // Grinder link (core::GrinderLink): what the E64 WS reads through a shot.
+  // Measured on the owner's grinder: FINISHING with extraction 1 = a shot it
+  // learns from, extraction 2 = "brew cancelled"; FINISHING must outlast a
+  // 2 s poll.
+  {
+    core::GrinderLink g;
+    core::GrinderInput in;
+    in.machine_on = true;
+    in.brew_c = 92.5f;
+    in.brew_set = 93.0f;
+    bool good = true;
+    g.update(0, in);
+    good &= g.mako().status == 1 && g.mako().extraction == 0;
+    in.phase = core::ShotPhase::kBrewing;
+    in.shot_ms = 25000;
+    in.shot_g = 30.0f;
+    g.update(25000, in);
+    good &= g.mako().status == 3 && g.mako().extraction == 1 &&
+            g.mako().time_ms == 25000 && g.mako().flow > 1.19f && g.mako().flow < 1.21f;
+    in.phase = core::ShotPhase::kSettling;
+    in.shot_ms = 27500;
+    in.shot_g = 36.0f;
+    g.update(27500, in);  // a finished shot: FINISHING, extraction 1, the final time
+    good &= g.mako().status == 4 && g.mako().extraction == 1 && g.mako().time_ms == 27500;
+    in.phase = core::ShotPhase::kReview;
+    g.update(27500 + core::GrinderLink::kFinishHoldMs - 1, in);
+    good &= g.mako().status == 4;
+    g.update(27500 + core::GrinderLink::kFinishHoldMs, in);
+    good &= g.mako().status == 1 && g.mako().extraction == 0 && g.mako().time_ms == 27500;
+    // Cut short: straight back to kIdle reads as an abort.
+    in.phase = core::ShotPhase::kBrewing;
+    in.shot_ms = 4000;
+    g.update(40000, in);
+    in.phase = core::ShotPhase::kIdle;
+    in.shot_ms = 0;
+    g.update(40500, in);
+    good &= g.mako().status == 4 && g.mako().extraction == 2;
+    // Standby: 0, and no temperatures to grind on.
+    in.machine_on = false;
+    g.update(60000, in);
+    good &= g.mako().status == 0 && g.mako().brew_c == 0;
+    g.set_ratio(36, 2);
+    char buf[512];
+    good &= core::grinder_mako_json(g.mako(), buf, sizeof(buf)) > 0 &&
+            std::strstr(buf, "\"MA_SYNC_BEVERAGE_WEIGHT\":36") != nullptr &&
+            std::strstr(buf, "\"MA_STATUS\":0") != nullptr;
+    long w = 0, f = 0, id = 0;
+    good &= core::grinder_json_int("{\"SYNC_BEVERAGE_WEIGHT\":36,\"SYNC_FILTER\":2}",
+                                   "SYNC_BEVERAGE_WEIGHT", &w) && w == 36;
+    good &= core::grinder_json_int("{ \"SYNC_BEVERAGE_WEIGHT\" : 36, \"SYNC_FILTER\": 2 }",
+                                   "SYNC_FILTER", &f) && f == 2;
+    good &= core::grinder_json_int("{\"ID\":\"9\"}", "ID", &id) && id == 9;
+    good &= !core::grinder_json_int("{\"XID\":9}", "ID", &id);
+    good &= core::grinder_target_g(36) == 36.0f && core::grinder_target_g(300) == 0.0f;
+    if (good) {
+      std::printf("grinder link ok\n");
+    } else {
+      std::fprintf(stderr, "error: grinder link check failed\n");
+      ok = false;
+    }
+  }
+  // ...and through the mailbox: the grinder's weight becomes the target, the
+  // knob press opens the notice, and the live snapshot carries its state.
+  {
+    battery.set_hw(false);
+    host::PngDisplay display(rd.width, rd.height);
+    static host::FakeSound snd;
+    static core::RemoteBridge bridge;
+    const float target0 = brew.snapshot().target_weight_g;
+    disp.set_grinder_link(true);
+    ui::App app;
+    app.build(machine, provisioner, battery, disp, clock, history, scale,
+              scale_provisioner, brew, network, snd, shots, rd, &updates, &backup);
+    app.set_remote(&bridge);
+    core::RemoteCmd c;
+    c.kind = core::RemoteCmdKind::kGrinderRatio;
+    c.value = 41;
+    c.aux = 2;
+    bridge.post(c);
+    app.refresh();
+    const core::RemoteLive l = bridge.live();
+    const bool good = l.grinder_enabled && l.grinder.sync_weight == 41 &&
+                      l.grinder.sync_filter == 2 && brew.snapshot().target_weight_g == 41.0f &&
+                      l.grinder.status == 1 && l.grinder.brew_set > 0;
+    brew.set_target_weight_g(target0);
+    disp.set_grinder_link(false);
+    battery.set_hw(true);
+    if (good) {
+      std::printf("grinder bridge round trip ok\n");
+    } else {
+      std::fprintf(stderr, "error: grinder bridge round trip failed\n");
+      ok = false;
+    }
+  }
   ok &= r({800, 480}, "renders/home_800x480.png");
   ok &= r({320, 240}, "renders/home_320x240.png");
   // Round glass (the 3.4C, 800x800): every tab in the content band, tabs in a
@@ -263,6 +363,23 @@ int main() {
     ok &= r(rd, "renders/round_micra_bt_800x800.png", 1, ui::kSectionMicraBt);
     ok &= r(rd, "renders/round_device_wifi_800x800.png", 1, ui::kSectionDeviceWifi);
     ok &= r(rd, "renders/round_device_sound_800x800.png", 1, ui::kSectionDeviceSound);
+    disp.set_grinder_link(true);
+    ok &= r(rd, "renders/round_device_grinder_800x800.png", 1, ui::kSectionDeviceGrinder);
+    // The grinder's knob press: ready (Auto shot, scale connected), and
+    // refused (Manual) -- the reason and a disabled Start shot. The pose's
+    // brewratio sets the fake's target: put it back for the renders after.
+    {
+      const float target0 = brew.snapshot().target_weight_g;
+      ok &= r(rd, "renders/round_grinder_notice_800x800.png", 0, -1, false, 0, -1, false, -1,
+              0, false, false, 0, false, false, false, false, 0, 0, false, false, 36);
+      brew.set_shot_mode(core::ShotMode::kManual);
+      ok &= r(rd, "renders/round_grinder_notice_manual_800x800.png", 0, -1, false, 0, -1,
+              false, -1, 0, false, false, 0, false, false, false, false, 0, 0, false, false,
+              36);
+      brew.set_shot_mode(core::ShotMode::kAuto);
+      brew.set_target_weight_g(target0);
+    }
+    disp.set_grinder_link(false);
     ok &= r(rd, "renders/round_device_800x800.png", 1, ui::kSectionDevice);
     ok &= r(rd, "renders/round_scale_settings_800x800.png", 1, ui::kSectionScaleSettings);
     ok &= r(rd, "renders/round_scale_graph_800x800.png", 1, ui::kSectionScaleGraph);
@@ -343,6 +460,10 @@ int main() {
     ok &= r(rd, "renders/round_shot_800x800.png", 0, -1, false, 0, -1, false, -1, 0, false,
             false, 24000);
     brew.set_wired_paddle(true);
+    // A shot started from the grinder notice: the pill is its Stop.
+    brew.set_soft_shot(true);
+    ok &= r(rd, "renders/round_shot_stop_800x800.png");
+    brew.set_soft_shot(false);
     brew.set_phase(core::ShotPhase::kReview);
     ok &= r(rd, "renders/round_review_800x800.png");
     brew.set_phase(core::ShotPhase::kIdle);

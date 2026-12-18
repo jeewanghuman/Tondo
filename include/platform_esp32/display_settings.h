@@ -55,6 +55,10 @@ class DisplaySettings : public core::IDisplaySettings {
   void set_milk_sounds(bool on) override;
   bool alert_sounds() const override;
   void set_alert_sounds(bool on) override;
+  bool grinder_link() const override;
+  void set_grinder_link(bool on) override;
+  bool grinder_target() const override;
+  void set_grinder_target(bool on) override;
 
  private:
   Display& display_;

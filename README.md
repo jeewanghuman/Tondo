@@ -64,6 +64,10 @@ here; the screens are new.
   exports, trends over the weeks, settings, updates and backups. Changes need
   a PIN shown on the device, and it never starts a shot. Add it to your home
   screen to open it like an app.
+- **Grind‑by‑Sync with a Mahlkönig E64 WS** — Tondo stands in for the
+  espresso machine the grinder expects, so it adjusts its grind from your
+  shots. Its drink weight becomes Tondo's target, and pressing its knob
+  after a grind brings up a **Start shot** button on the screen.
 - **Settings backup** — preferences copy to the same card and restore onto
   replacement hardware.
 - **Over‑the‑air updates** — the device checks this fork's releases for new
@@ -508,6 +512,13 @@ This project stands on the work of others. Grateful thanks to:
   for the scale interface and the Bookoo Themis notification decode.
 - **[apollo](https://github.com/mlsorensen/apollo)** — brew‑by‑weight /
   paddle‑stop approach that inspires the brew controller.
+- **[gbs-anywhere](https://github.com/Skamba/gbs-anywhere)** by Skamba,
+  **[e64ws-scale-bridge](https://github.com/MaxRink/e64ws-scale-bridge)** by
+  Max Rink and **[mahlkoenig-e64-ws](https://github.com/ressl/mahlkoenig-e64-ws)**
+  by Robert Ressl — what the E64 WS expects from its espresso machine (the
+  routes, the status codes, how it tells a finished shot from a cancelled
+  one), which the grinder link is built on. No code was copied; the protocol
+  was then confirmed against a real grinder.
 - **Waveshare** — board bring‑up details, panel init tables and pin maps from
   their published demos and schematics.
 - **[Outfit](https://fonts.google.com/specimen/Outfit)** (SIL Open Font

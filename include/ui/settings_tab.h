@@ -40,6 +40,7 @@ enum SettingsSection {
   // Appended (not inserted) so the values above keep their meaning.
   kSectionDeviceSound,     // Device > Sound (chime + button sounds; speaker boards)
   kSectionScaleGraph,      // Scale > Shot settings > Graph (line tuning)
+  kSectionDeviceGrinder,   // Device > Grinder (the E64 WS's Grind-by-Sync link)
   kSectionCount
 };
 
@@ -242,6 +243,12 @@ struct SettingsWidgets {
   // Device > Backup (storage-capable boards only; nullptr elsewhere). Settings
   // travel to replacement hardware on the same card the shot history is on.
   lv_obj_t* device_backup_page = nullptr;
+  // Device > Grinder (every board: it needs only the WiFi + web server).
+  lv_obj_t* device_grinder_page = nullptr;
+  lv_obj_t* grinder_switch = nullptr;         // "Grinder link"
+  lv_obj_t* grinder_target_switch = nullptr;  // "Use its drink weight"
+  lv_obj_t* grinder_address = nullptr;        // the IP to type into the grinder
+  lv_obj_t* grinder_status = nullptr;         // Off / Waiting / Connected
   lv_obj_t* backup_status = nullptr;  // what's on the card right now
   lv_obj_t* backup_btn = nullptr;     // "Back up settings" -> confirm modal
   lv_obj_t* restore_btn = nullptr;    // "Restore settings" -> confirm modal

@@ -857,6 +857,57 @@
     "callouts": []
   },
   {
+    "src": "renders/glass/round_device_grinder_800x800.png",
+    "out": "device-grinder.png",
+    "size": [
+      800,
+      800
+    ],
+    "round": true,
+    "scale": 0.75,
+    "callouts": [
+      {
+        "n": 1,
+        "x": 139,
+        "y": 185,
+        "w": 521,
+        "h": 75
+      },
+      {
+        "n": 2,
+        "x": 139,
+        "y": 261,
+        "w": 521,
+        "h": 75
+      },
+      {
+        "n": 3,
+        "x": 139,
+        "y": 337,
+        "w": 521,
+        "h": 75
+      },
+      {
+        "n": 4,
+        "x": 139,
+        "y": 413,
+        "w": 521,
+        "h": 75
+      }
+    ]
+  },
+  {
+    "src": "renders/glass/round_grinder_notice_800x800.png",
+    "out": "grinder-notice.png",
+    "size": [
+      800,
+      800
+    ],
+    "round": true,
+    "scale": 0.75,
+    "callouts": []
+  },
+  {
     "src": "renders/glass/round_device_backup_800x800.png",
     "out": "device-backup.png",
     "size": [

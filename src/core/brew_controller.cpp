@@ -77,6 +77,7 @@ void BrewController::poll(uint32_t now_ms) {
   if (phase_ == ShotPhase::kReview && reached(now_ms, review_until_ms_)) {
     phase_ = ShotPhase::kIdle;
   }
+  if (phase_ != ShotPhase::kBrewing) soft_shot_ = false;
 
   // --- Post-shot auto-flush (needs the relay; armed on review entry above).
   poll_flush(now_ms);
@@ -318,11 +319,95 @@ int BrewController::sense_paddle_edge(uint32_t now_ms) {
   return on ? 1 : 0;
 }
 
+void BrewController::begin_shot(uint32_t now_ms) {
+  paddle_.drive(true);
+  driving_ = true;
+  timer_.start(now_ms);  // ESP times every shot, automated or not
+  logf("Brew: shot timer started\n");
+  if (phase_ == ShotPhase::kIdle && eff_mode() == ShotMode::kAuto) {
+    const ScaleSnapshot s0 = scale_.snapshot();
+    if (s0.connected) {
+      phase_ = ShotPhase::kBrewing;
+      auto_stopped_ = false;
+      hint_fired_ = false;  // per-shot: only THIS shot's hint may teach
+      blind_since_ms_ = 0;
+      if (s0.weight_g > -kPreTaredG && s0.weight_g < kPreTaredG) {
+        // Scale already reads ~0 (tared with the cup on — the natural
+        // flow): baseline is confirmed instantly, no mid-shot tare, no
+        // graph hold, no dropped samples at the start of the trace.
+        start_g_ = s0.weight_g;
+        baseline_set_ = true;
+      } else {
+        // Fallback for a forgotten tare: zero the scale now and hold the
+        // baseline (and the graph) until the command settles.
+        scale_.tare();
+        baseline_set_ = false;
+        baseline_at_ms_ = now_ms + kBaselineDelayMs;
+        start_g_ = 0.0f;
+      }
+    }
+  }
+}
+
+ShotStart BrewController::shot_start_check() const {
+  if (!relay()) return ShotStart::kNoRelay;
+  if (eff_mode() != ShotMode::kAuto) return ShotStart::kNotAuto;
+  if (standby_ && standby_()) return ShotStart::kStandby;
+  // Busy: anything that holds the line or is mid-shot, and the boot window
+  // before the paddle's level is known (a level we haven't seen could be ON).
+  if (clean_ != CleanMode::kOff || flush_state_ == FlushState::kRunning || driving_ ||
+      phase_ == ShotPhase::kBrewing || phase_ == ShotPhase::kSettling || !sensed_once_)
+    return ShotStart::kBusy;
+  if (paddle_on_) return ShotStart::kPaddleOn;
+  if (!scale_.snapshot().connected) return ShotStart::kNoScale;
+  return ShotStart::kReady;
+}
+
+ShotStart BrewController::start_shot() {
+  const ShotStart why = shot_start_check();
+  if (why != ShotStart::kReady) {
+    logf("Brew: start from the screen refused (%d)\n", static_cast<int>(why));
+    return why;
+  }
+  cancel_shot();  // a review still up, an armed auto-flush: the new shot wins
+  begin_shot(last_now_ms_);
+  soft_shot_ = phase_ == ShotPhase::kBrewing;
+  if (!soft_shot_) {  // can't happen (the gate checked the scale): never hold
+    paddle_.drive(false);  // the line for a shot nothing will stop
+    driving_ = false;
+    timer_.reset();
+    return ShotStart::kNoScale;
+  }
+  logf("Brew: shot started from the screen\n");
+  return ShotStart::kReady;
+}
+
+void BrewController::stop_shot() {
+  if (phase_ != ShotPhase::kBrewing || !driving_ || !wired()) return;
+  paddle_.drive(false);
+  driving_ = false;
+  timer_.stop(last_now_ms_);
+  soft_shot_ = false;
+  logf("Brew: shot stopped from the screen\n");
+  end_shot(last_now_ms_, last_now_ms_);
+}
+
 void BrewController::poll_wired(uint32_t now_ms) {
   // --- Paddle relay: edge-triggered, unconditional (the user is in charge).
   {
     const int edge = sense_paddle_edge(now_ms);
-    if (edge >= 0) {
+    if (edge >= 0 && soft_shot_ && phase_ == ShotPhase::kBrewing) {
+      // A shot started from the screen: the paddle was off the whole time, so
+      // ANY flip -- on or off -- is the user taking the machine back. Stop it
+      // as a paddle cut would. The flip's partner edge later is a no-op (line
+      // already open, timer stopped, the shot settling).
+      paddle_.drive(false);
+      driving_ = false;
+      timer_.stop(now_ms);
+      soft_shot_ = false;
+      logf("Brew: paddle flip stopped the screen-started shot\n");
+      end_shot(now_ms, now_ms);
+    } else if (edge >= 0) {
       const bool on = edge == 1;
       if (on && phase_ == ShotPhase::kReview) {
         // Swallow the ON edge while the frozen review is up: the user almost
@@ -352,33 +437,7 @@ void BrewController::poll_wired(uint32_t now_ms) {
         ++scale_refuse_seq_;
         logf("Brew: shot refused (Auto shot needs the scale connected)\n");
       } else if (on) {
-        paddle_.drive(true);
-        driving_ = true;
-        timer_.start(now_ms);  // ESP times every shot, automated or not
-        logf("Brew: shot timer started\n");
-        if (phase_ == ShotPhase::kIdle && eff_mode() == ShotMode::kAuto) {
-          const ScaleSnapshot s0 = scale_.snapshot();
-          if (s0.connected) {
-            phase_ = ShotPhase::kBrewing;
-            auto_stopped_ = false;
-            hint_fired_ = false;  // per-shot: only THIS shot's hint may teach
-            blind_since_ms_ = 0;
-            if (s0.weight_g > -kPreTaredG && s0.weight_g < kPreTaredG) {
-              // Scale already reads ~0 (tared with the cup on — the natural
-              // flow): baseline is confirmed instantly, no mid-shot tare, no
-              // graph hold, no dropped samples at the start of the trace.
-              start_g_ = s0.weight_g;
-              baseline_set_ = true;
-            } else {
-              // Fallback for a forgotten tare: zero the scale now and hold the
-              // baseline (and the graph) until the command settles.
-              scale_.tare();
-              baseline_set_ = false;
-              baseline_at_ms_ = now_ms + kBaselineDelayMs;
-              start_g_ = 0.0f;
-            }
-          }
-        }
+        begin_shot(now_ms);
       } else {
         paddle_.drive(false);
         driving_ = false;
@@ -404,6 +463,14 @@ void BrewController::poll_wired(uint32_t now_ms) {
         phase_ = ShotPhase::kIdle;
         timer_.stop(last_now_ms_);
         blind_since_ms_ = 0;
+        if (soft_shot_) {
+          // Except a shot started from the screen: nobody has the paddle, and
+          // blind it can't stop at the target. Open the line.
+          paddle_.drive(false);
+          driving_ = false;
+          soft_shot_ = false;
+          logf("Brew: scale lost -> screen-started shot stopped\n");
+        }
       }
     } else if (!baseline_set_) {
       blind_since_ms_ = 0;
@@ -660,6 +727,8 @@ BrewSnapshot BrewController::snapshot() const {
               ? clean_until_ms_ - last_now_ms_
               : 0,
       .backflush_done = bf_done_,
+      .shot_start = shot_start_check(),
+      .soft_shot = soft_shot_ && phase_ == ShotPhase::kBrewing,
   };
 }
 
@@ -734,6 +803,7 @@ void BrewController::cancel_shot() {
   phase_ = ShotPhase::kIdle;
   stop_hint_ = false;
   hint_fired_ = false;  // a cancelled shot teaches nothing
+  soft_shot_ = false;
 }
 
 void BrewController::set_scale_borrowed(bool borrowed) {

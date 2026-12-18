@@ -8,6 +8,7 @@
 #include "core/brew.h"
 #include "core/clock.h"
 #include "core/display_settings.h"
+#include "core/grinder.h"
 #include "core/history.h"
 #include "core/machine.h"
 #include "core/network.h"
@@ -187,6 +188,14 @@ class App {
   void set_shot_sounds(bool on);         // Device > Sound: the event-sound switches
   void set_milk_sounds(bool on);         // (core::CueGroup); turning one on
   void set_alert_sounds(bool on);        // auditions a sound from its group
+  // Settings > Tondo > Grinder (core/grinder.h): the E64 WS link.
+  void set_grinder_link(bool on);
+  void set_grinder_target(bool on);
+  // "Grinder ready" notice (the grinder's knob press). Start shot = a touch.
+  void open_grinder_notice();
+  void grinder_start_shot();             // the notice's Start shot
+  void grinder_notice_tap(lv_event_t* e);  // a tap outside the card closes it
+  void pose_grinder_notice(int weight_g);  // sim: show it for a render
   // Sound "Chime volume": linear 0-100 (0 = Off), slider + [-]/[+]. sound.cpp
   // maps it onto a dB curve so the steps are even by ear.
   void set_ready_chime_vol(int percent, bool audition);
@@ -524,6 +533,26 @@ class App {
   bool remote_in_shot_ = false;  // the series is collecting (kBrewing..kSettling)
   float remote_last_g_ = 0.0f;   // the shot's latest grams, held through review
   std::string remote_notes_version_;  // update notes last handed to the bridge
+  // Grinder link (core/grinder.h). grinder_ turns the shot phases into the
+  // Xenia codes; remote_publish feeds it and hands its mako to the bridge.
+  // The notice is modal_ while open (grinder_notice_ == modal_).
+  void grinder_poll();               // refresh: notice upkeep, deferred target
+  void grinder_notice_refresh();     // reason text + Start enabled, in place
+  core::GrinderLink grinder_;
+  bool grinder_on_ = false;          // cached from IDisplaySettings
+  bool grinder_target_on_ = true;
+  int grinder_weight_ = 0;           // the last brewratio's drink weight
+  float grinder_pending_target_ = 0; // a weight that came in mid-shot
+  lv_obj_t* grinder_notice_ = nullptr;
+  lv_obj_t* grinder_notice_text_ = nullptr;
+  lv_obj_t* grinder_start_btn_ = nullptr;
+  int grinder_notice_reason_ = -1;   // the ShotStart the text shows
+  uint32_t grinder_notice_since_ = 0;
+  uint32_t grinder_polls_seen_ = 0;  // RemoteBridge::grinder_polls() last seen
+  uint32_t grinder_heard_ms_ = 0;    // ...and when it last changed
+  bool grinder_heard_ = false;
+  static constexpr uint32_t kGrinderNoticeMs = 2 * 60 * 1000;
+  static constexpr uint32_t kGrinderQuietMs = 10 * 1000;  // polls are every 2 s
   bool scale_link_known_ = false, scale_link_was_ = false;
   bool machine_link_known_ = false, machine_link_was_ = false;
 
