@@ -1,0 +1,6 @@
+
+- **Grind-by-Sync with a Mahlkoenig E64 WS.** Turn on Settings > Tondo >
+  Grinder and enter Tondo's address on the grinder: it adjusts its grind from
+  your shots, and its drink weight becomes the target. Press its knob after
+  grinding, then tap Start shot on Tondo.
+
