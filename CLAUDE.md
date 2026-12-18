@@ -27,7 +27,7 @@ accurate and the layering rules there are hard rules:
   callouts; the README's docs/img/*.png come from the same manifest
   (`"out": "../x.png"`). Callout boxes are in 800x800 render pixels —
   re-measure them if the layout moved (the script warns when a render's size
-  changes). The Stats > Info shot carries the uptime, so it changes on every
+  changes). The Settings > Tondo > About shot (device-about.png) carries the uptime, so it changes on every
   run; commit it only when the page itself changed.
 - Board differences live in `include/platform_esp32/board_config.h` blocks +
   feature macros; driver code never hardcodes pins.
@@ -491,8 +491,11 @@ env adds `-DBOARD_P4_SILICON_REV3`), panel table `BOARD_DSI_PANEL_JD9365_RD34`
   no-data bands, glow trace + bead. (It was a RADIAL chart — time = angle,
   temperature = radius — until 2026-10-24: hard to read on the panel.)
   History as metric bubbles over a glass list (no month filter:
-  history_filter_list is null) with URL and SD stacked, Info as one tall
-  glass card. The Home shot graph is a 600x180 lens with 20 px axis labels;
+  history_filter_list is null) with URL and SD stacked. No Info segment
+  any more (owner, 2026-12-18): the device info is Settings > Tondo > About
+  (`build_device_about_rows`, ordinary glass rows; `SettingsWidgets::about_*`,
+  filled by `App::update_about_view` only while that page is current), on
+  every board, the rectangular Stats tab included. The Home shot graph is a 600x180 lens with 20 px axis labels;
   its canvas (LVGL's pool, the content box x 2 B) is 496x124 = 120 KB, vs
   170 KB at 800x480 and up to ~680 KB on the big rectangular panels (sim,
   2026-10-24). Painted crema on dark glass (home_tab.cpp's flow palette);
@@ -584,7 +587,7 @@ env adds `-DBOARD_P4_SILICON_REV3`), panel table `BOARD_DSI_PANEL_JD9365_RD34`
   mounts the card: never put the paddle, or anything live from boot, there.
   No battery circuit: the block defines
   `BOARD_NO_BATTERY`, battery.cpp reports `BatteryState::hw = false`, and
-  the UI drops the tray power indicator and the Stats > Info Runtime row
+  the UI drops the tray power indicator and the Settings > Tondo > About Runtime row
   (the sim poses this for every round render via FakeBattery::set_hw).
 
 ## Fork releases (jeewanghuman/Tondo)
@@ -592,7 +595,7 @@ env adds `-DBOARD_P4_SILICON_REV3`), panel table `BOARD_DSI_PANEL_JD9365_RD34`
 THIS REPO IS A FORK of mlsorensen/Apollo2 whose only product is the round
 3.4C, named TONDO (renamed from "Apollo 2" on 2026-10-24; the repo was
 `Micra-display` until then). Everything user-facing says Tondo: the Settings
-section, Stats > Info header, modal text, the History web page, the flasher,
+section, the About page's header, modal text, the History web page, the flasher,
 release notes and docs. Kept on purpose: the credit to Apollo 2 (README,
 flasher, MANUAL's backup notes), upstream's CHANGELOG history, and upstream's
 hardware/paddle-bridge ("Apollo Link" board, prebuilt gerbers, and its

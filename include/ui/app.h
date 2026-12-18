@@ -48,7 +48,7 @@ class App {
              core::ISettingsBackup* backup);
   // NOTE: `updates` is deliberately NOT defaulted. It used to be, and the
   // internal layout-rebuild call omitted it -- so every rebuild silently set
-  // updates_ = nullptr, hiding the Info page's "Check for updates" button and
+  // updates_ = nullptr, hiding the About page's "Check for updates" row and
   // the Settings cadence row, and no-oping manual checks, until the next boot.
   // Rebuilds fire on theme changes and scale connect/disconnect, so it looked
   // random. A defaulted parameter CHANGED an existing caller's behaviour
@@ -150,7 +150,7 @@ class App {
   void skip_update();                    // modal "Skip this version"
   void cycle_update_cadence();           // "Check for updates": Off/Boot/Daily/Hourly
   void set_beta_updates(bool on);        // "Beta updates" switch (pre-releases)
-  void manual_update_check();            // Stats > Info button -> live check
+  void manual_update_check();            // Settings > Tondo > About row -> live check
   void update_result_poll();             // watch check_seq(); show the outcome
   void sync_beta_row();                  // show/hide "Beta updates" with the cadence
   bool update_ui_active() const { return modal_ != nullptr; }
@@ -183,7 +183,7 @@ class App {
   void set_drop_negative_flow(bool on);  // Scale "Drop negative g/s" switch
   void set_scope_graph(bool on);         // Scale "Oscilloscope graph" switch
   void set_perf_overlay(bool on);        // LVGL FPS/CPU overlay (persisted)
-  void toggle_perf_overlay();            // long-press on Stats > Info's Firmware row
+  void toggle_perf_overlay();            // long-press on Tondo > About's Firmware row
   void set_click_sound(bool on);         // Device > Sound "Button sounds" switch
   void set_shot_sounds(bool on);         // Device > Sound: the event-sound switches
   void set_milk_sounds(bool on);         // (core::CueGroup); turning one on
@@ -196,6 +196,7 @@ class App {
   void grinder_start_shot();             // the notice's Start shot
   void grinder_notice_tap(lv_event_t* e);  // a tap outside the card closes it
   void pose_grinder_notice(int weight_g);  // sim: show it for a render
+  void pose_settings_scroll_end();         // sim: the open Settings page, scrolled down
   // Sound "Chime volume": linear 0-100 (0 = Off), slider + [-]/[+]. sound.cpp
   // maps it onto a dB curve so the steps are even by ear.
   void set_ready_chime_vol(int percent, bool audition);
@@ -265,7 +266,8 @@ class App {
  private:
   void update_settings_view();
   void update_scale_view();   // refresh the Scale page (connection + target)
-  void update_stats_view();   // refill the chart / info from history
+  void update_stats_view();   // refill the chart / history
+  void update_about_view();   // Settings > Tondo > About, while it is showing
   void refresh_log_modal();   // re-snapshot the ring into the open log modal
   void update_history_view(); // History section: guidance / metrics / list
   // Assemble + save a ShotRecord at the kReview freeze (no-op without storage
@@ -482,7 +484,7 @@ class App {
   // Battery runtime estimate: a ~10-min sliding window of percent-over-time; the
   // drain rate (oldest-in-window vs now) extrapolates the remaining runtime. The
   // window is cleared while on USB power / no battery (no estimate).
-  core::BatteryState battery_state_{};  // latest read (for Stats > Info)
+  core::BatteryState battery_state_{};  // latest read (for Settings > Tondo > About)
   struct BattSample {
     uint32_t t_ms;
     int pct;

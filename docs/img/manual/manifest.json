@@ -1040,8 +1040,8 @@
     "callouts": []
   },
   {
-    "src": "renders/glass/round_stats_info_800x800.png",
-    "out": "stats-info.png",
+    "src": "renders/glass/round_device_about_800x800.png",
+    "out": "device-about.png",
     "size": [
       800,
       800
@@ -1051,17 +1051,24 @@
     "callouts": [
       {
         "n": 1,
-        "x": 171,
-        "y": 237,
-        "w": 457,
-        "h": 54
+        "x": 145,
+        "y": 226,
+        "w": 511,
+        "h": 65
       },
       {
         "n": 2,
-        "x": 171,
-        "y": 377,
-        "w": 457,
-        "h": 38
+        "x": 145,
+        "y": 301,
+        "w": 511,
+        "h": 64
+      },
+      {
+        "n": 3,
+        "x": 145,
+        "y": 603,
+        "w": 511,
+        "h": 37
       }
     ]
   }

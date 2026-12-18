@@ -41,7 +41,23 @@ enum SettingsSection {
   kSectionDeviceSound,     // Device > Sound (chime + button sounds; speaker boards)
   kSectionScaleGraph,      // Scale > Shot settings > Graph (line tuning)
   kSectionDeviceGrinder,   // Device > Grinder (the E64 WS's Grind-by-Sync link)
+  kSectionDeviceAbout,     // Device > About (firmware, uptime, IP, the Micra's own info)
   kSectionCount
+};
+
+// Device > About value rows, in SettingsWidgets::about_val order.
+enum AboutRow {
+  kAboutFirmware = 0,
+  kAboutRuntime,  // battery boards only (App hides the row without one)
+  kAboutUptime,
+  kAboutIp,
+  kAboutNtp,
+  kAboutMicraMaker,
+  kAboutMicraModel,
+  kAboutMicraSerial,
+  kAboutMicraFirmware,
+  kAboutMicraSoftware,
+  kAboutRows
 };
 
 struct SettingsWidgets {
@@ -249,6 +265,15 @@ struct SettingsWidgets {
   lv_obj_t* grinder_target_switch = nullptr;  // "Use its drink weight"
   lv_obj_t* grinder_address = nullptr;        // the IP to type into the grinder
   lv_obj_t* grinder_status = nullptr;         // Off / Waiting / Connected
+
+  // Device > About: this remote's firmware + vitals, then the machine's Device
+  // Information Service fields (was Stats > Info until 2026-12-18). App fills
+  // the values while the page is showing; the indices are kAbout*.
+  lv_obj_t* device_about_page = nullptr;
+  lv_obj_t* about_val[kAboutRows] = {};
+  lv_obj_t* about_fw_row = nullptr;      // long-press -> LVGL perf overlay
+  lv_obj_t* about_update_row = nullptr;  // "Check for updates now" (hidden without a source)
+  lv_obj_t* about_log_row = nullptr;     // "Diagnostic log" -> App's log modal
   lv_obj_t* backup_status = nullptr;  // what's on the card right now
   lv_obj_t* backup_btn = nullptr;     // "Back up settings" -> confirm modal
   lv_obj_t* restore_btn = nullptr;    // "Restore settings" -> confirm modal

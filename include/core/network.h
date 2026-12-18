@@ -56,7 +56,7 @@ class INetwork {
   virtual void set_ntp_enabled(bool on) = 0;
 
   // Seconds since the last REAL SNTP sync landed this session, or -1 if none yet
-  // (best-effort, not persisted). For the Info page's honest "NTP synced" row.
+  // (best-effort, not persisted). For the About page's honest "NTP synced" row.
   // Default -1 for sources without SNTP (the sim/fake).
   virtual int ntp_seconds_since_sync() const { return -1; }
 

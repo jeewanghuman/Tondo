@@ -34,7 +34,7 @@ class Network : public core::INetwork {
 
   // Seconds since the last REAL SNTP sync landed this session (set by the SNTP
   // notification callback — not the RTC-provided boot time, which ntp_synced()
-  // is happy with). -1 = no real sync since boot. For the Info page's honest
+  // is happy with). -1 = no real sync since boot. For the About page's honest
   // "NTP last synced" readout. Best-effort; not persisted across reboot.
   int ntp_seconds_since_sync() const;
 

@@ -513,7 +513,7 @@ void on_scope_graph_switch(lv_event_t* e) {
   auto* sw = static_cast<lv_obj_t*>(lv_event_get_target(e));
   app->set_scope_graph(lv_obj_has_state(sw, LV_STATE_CHECKED));
 }
-// Long-press on Stats > Info's Firmware row: the performance overlay is a
+// Long-press on Settings > Tondo > About's Firmware row: the performance overlay is a
 // developer aid, so it sits behind a gesture rather than in Settings.
 void on_fw_row_long_pressed(lv_event_t* e) {
   static_cast<ui::App*>(lv_event_get_user_data(e))->toggle_perf_overlay();
@@ -1492,25 +1492,26 @@ void App::build(core::IMachine& machine, core::IProvisioner& provisioner,
     if (c != nullptr)
       lv_obj_add_event_cb(c, on_hist_metric_card, LV_EVENT_CLICKED, this);
   }
-  if (stats_.info_log_btn != nullptr)
-    lv_obj_add_event_cb(stats_.info_log_btn, on_info_log_row, LV_EVENT_CLICKED, this);
+  // Settings > Tondo > About (it was Stats > Info until 2026-12-18).
+  if (settings_.about_log_row != nullptr)
+    lv_obj_add_event_cb(settings_.about_log_row, on_info_log_row, LV_EVENT_CLICKED, this);
   // No battery circuit (the 3.4C): the Runtime row would only ever say "USB
   // power", so it goes.
-  if (!battery_state_.hw && stats_.info_val[1] != nullptr)
-    lv_obj_add_flag(lv_obj_get_parent(stats_.info_val[1]), LV_OBJ_FLAG_HIDDEN);
+  if (!battery_state_.hw && settings_.about_val[kAboutRuntime] != nullptr)
+    lv_obj_add_flag(lv_obj_get_parent(settings_.about_val[kAboutRuntime]), LV_OBJ_FLAG_HIDDEN);
   // The performance overlay (LVGL FPS/CPU) toggles on a long-press of the
-  // Firmware row — a developer aid kept out of Settings.
-  if (stats_.info_val[0] != nullptr) {
-    lv_obj_t* fw_row = lv_obj_get_parent(stats_.info_val[0]);
-    lv_obj_add_flag(fw_row, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_event_cb(fw_row, on_fw_row_long_pressed, LV_EVENT_LONG_PRESSED, this);
+  // Firmware row — a developer aid kept out of the rows themselves.
+  if (settings_.about_fw_row != nullptr) {
+    lv_obj_add_flag(settings_.about_fw_row, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(settings_.about_fw_row, on_fw_row_long_pressed,
+                        LV_EVENT_LONG_PRESSED, this);
   }
-  if (stats_.update_btn != nullptr) {
+  if (settings_.about_update_row != nullptr) {
     if (updates_ != nullptr)
-      lv_obj_add_event_cb(stats_.update_btn, on_manual_check_clicked,
+      lv_obj_add_event_cb(settings_.about_update_row, on_manual_check_clicked,
                           LV_EVENT_CLICKED, this);
     else
-      lv_obj_add_flag(stats_.update_btn, LV_OBJ_FLAG_HIDDEN);
+      lv_obj_add_flag(settings_.about_update_row, LV_OBJ_FLAG_HIDDEN);
   }
 
   if (brew_ != nullptr) {
@@ -1804,6 +1805,7 @@ void App::on_settings_page_shown() {
     seed_time_controls();
     sync_time_rows();
   }
+  update_about_view();  // fill About the moment it opens
 }
 
 void App::sync_time_rows() {
@@ -2408,7 +2410,7 @@ void App::rebuild() {
 
   // Pass updates_ back in. build()'s `updates` parameter is defaulted, and
   // omitting it here set updates_ = nullptr on EVERY layout rebuild -- which
-  // hid the Info page's "Check for updates" button AND the Settings cadence
+  // hid the About page's "Check for updates" row AND the Settings cadence
   // row, and made manual checks silently no-op, for the rest of the session.
   // Rebuilds fire on theme changes and on scale connect/disconnect, so it
   // looked sporadic. (Automatic checks were unaffected: main.cpp drives those
@@ -4269,6 +4271,7 @@ void App::select_settings_section(int section) {
   commit_temp_edits();  // write pending edits from the section we're leaving
   settings_select_section(settings_, section);
   if (section == kSectionDeviceTime) seed_time_controls();  // show the current time
+  update_about_view();
 }
 
 void App::select_stats_section(int section) {
@@ -4799,7 +4802,7 @@ void App::open_reset_stats_modal() {
   modal_button(row, "Cancel", ui::theme::rail(), on_reset_stats_cancel, this);
 }
 
-// Stats > Info > "Diagnostic log": the tail of the in-RAM log ring in a
+// Settings > Tondo > About > "Diagnostic log": the tail of the in-RAM log ring in a
 // scrollable box that LIVE-TAILS — a 1s timer re-snapshots the ring, and the
 // view stays pinned to the newest lines unless the user has scrolled up to
 // read. (The full ring is at http://<ip>/log.)
@@ -4984,6 +4987,74 @@ void App::update_battery_runtime(const core::BatteryState& b) {
   }
 }
 
+// Settings > Tondo > About: this remote's firmware and vitals, then the
+// machine's Device Information fields. Refreshed while the page is showing
+// (Uptime ticks), and on entry.
+void App::update_about_view() {
+  if (settings_.device_about_page == nullptr || settings_.menu == nullptr ||
+      lv_menu_get_cur_main_page(settings_.menu) != settings_.device_about_page)
+    return;
+  const core::MachineSnapshot snap =
+      (machine_ != nullptr) ? machine_->snapshot() : core::MachineSnapshot{};
+  // Row 0 is THIS remote's firmware; the rest are the machine's Device
+  // Information Service fields (read on connect; "-" until populated).
+  char rfw[40];
+  if (fw::kGitRev[0] != '\0')
+    std::snprintf(rfw, sizeof(rfw), "v%s (%s)", fw::kVersion, fw::kGitRev);
+  else
+    std::snprintf(rfw, sizeof(rfw), "v%s", fw::kVersion);
+
+  // Battery runtime is computed (throttled, ~10-min average) in
+  // update_battery_runtime; just display the cached string here.
+  // Uptime is time-since-boot off the LVGL tick (wraps at ~49 days).
+  char up[20];
+  const uint32_t up_s = lv_tick_get() / 1000u;
+  if (up_s >= 86400u)
+    std::snprintf(up, sizeof(up), "%ud %uh", static_cast<unsigned>(up_s / 86400u),
+                  static_cast<unsigned>(up_s % 86400u / 3600u));
+  else if (up_s >= 3600u)
+    std::snprintf(up, sizeof(up), "%uh %um", static_cast<unsigned>(up_s / 3600u),
+                  static_cast<unsigned>(up_s % 3600u / 60u));
+  else if (up_s >= 60u)
+    std::snprintf(up, sizeof(up), "%um %us", static_cast<unsigned>(up_s / 60u),
+                  static_cast<unsigned>(up_s % 60u));
+  else
+    std::snprintf(up, sizeof(up), "%us", static_cast<unsigned>(up_s));
+
+  // IP only means anything while the station is actually connected.
+  const char* ip = (network_ != nullptr &&
+                    network_->status() == core::NetState::Connected)
+                       ? network_->ip()
+                       : "";
+  // NTP: honest "last real sync" (the RTC-provided boot time doesn't count).
+  char ntp[24];
+  const int nsec = (network_ != nullptr) ? network_->ntp_seconds_since_sync() : -1;
+  if (nsec < 0)
+    std::snprintf(ntp, sizeof(ntp), "not since boot");
+  else if (nsec < 60)
+    std::snprintf(ntp, sizeof(ntp), "%ds ago", nsec);
+  else if (nsec < 3600)
+    std::snprintf(ntp, sizeof(ntp), "%dm ago", nsec / 60);
+  else
+    std::snprintf(ntp, sizeof(ntp), "%dh ago", nsec / 3600);
+
+  const char* vals[kAboutRows] = {rfw,
+                                      batt_runtime_text_,
+                                      up,
+                                      ip,
+                                      ntp,
+                                      snap.manufacturer,
+                                      snap.model,
+                                      snap.serial,
+                                      snap.firmware,
+                                      snap.software};
+  for (int i = 0; i < kAboutRows; ++i) {
+    if (settings_.about_val[i] == nullptr) continue;
+    const bool have = vals[i] != nullptr && vals[i][0] != '\0';
+    ui::set_text(settings_.about_val[i], have ? vals[i] : "-");
+  }
+}
+
 void App::update_stats_view() {
   if (history_ == nullptr || stats_.chart == nullptr) return;
 
@@ -4991,66 +5062,6 @@ void App::update_stats_view() {
       (machine_ != nullptr) ? machine_->snapshot() : core::MachineSnapshot{};
   const bool connected = snap.link == core::Link::Connected;
 
-  if (stats_.active == kStatsInfo) {
-    // Row 0 is THIS remote's firmware; the rest are the machine's Device
-    // Information Service fields (read on connect; "-" until populated).
-    char rfw[40];
-    if (fw::kGitRev[0] != '\0')
-      std::snprintf(rfw, sizeof(rfw), "v%s (%s)", fw::kVersion, fw::kGitRev);
-    else
-      std::snprintf(rfw, sizeof(rfw), "v%s", fw::kVersion);
-
-    // Battery runtime is computed (throttled, ~10-min average) in
-    // update_battery_runtime; just display the cached string here.
-    // Uptime is time-since-boot off the LVGL tick (wraps at ~49 days).
-    char up[20];
-    const uint32_t up_s = lv_tick_get() / 1000u;
-    if (up_s >= 86400u)
-      std::snprintf(up, sizeof(up), "%ud %uh", static_cast<unsigned>(up_s / 86400u),
-                    static_cast<unsigned>(up_s % 86400u / 3600u));
-    else if (up_s >= 3600u)
-      std::snprintf(up, sizeof(up), "%uh %um", static_cast<unsigned>(up_s / 3600u),
-                    static_cast<unsigned>(up_s % 3600u / 60u));
-    else if (up_s >= 60u)
-      std::snprintf(up, sizeof(up), "%um %us", static_cast<unsigned>(up_s / 60u),
-                    static_cast<unsigned>(up_s % 60u));
-    else
-      std::snprintf(up, sizeof(up), "%us", static_cast<unsigned>(up_s));
-
-    // IP only means anything while the station is actually connected.
-    const char* ip = (network_ != nullptr &&
-                      network_->status() == core::NetState::Connected)
-                         ? network_->ip()
-                         : "";
-    // NTP: honest "last real sync" (the RTC-provided boot time doesn't count).
-    char ntp[24];
-    const int nsec = (network_ != nullptr) ? network_->ntp_seconds_since_sync() : -1;
-    if (nsec < 0)
-      std::snprintf(ntp, sizeof(ntp), "not since boot");
-    else if (nsec < 60)
-      std::snprintf(ntp, sizeof(ntp), "%ds ago", nsec);
-    else if (nsec < 3600)
-      std::snprintf(ntp, sizeof(ntp), "%dm ago", nsec / 60);
-    else
-      std::snprintf(ntp, sizeof(ntp), "%dh ago", nsec / 3600);
-
-    const char* vals[kStatsInfoRows] = {rfw,
-                                        batt_runtime_text_,
-                                        up,
-                                        ip,
-                                        ntp,
-                                        snap.manufacturer,
-                                        snap.model,
-                                        snap.serial,
-                                        snap.firmware,
-                                        snap.software};
-    for (int i = 0; i < kStatsInfoRows; ++i) {
-      if (stats_.info_val[i] == nullptr) continue;
-      const bool have = vals[i] != nullptr && vals[i][0] != '\0';
-      lv_label_set_text(stats_.info_val[i], have ? vals[i] : "-");
-    }
-    return;
-  }
 
   if (stats_.active == kStatsHistory) {
     update_history_view();
@@ -5118,6 +5129,7 @@ void App::update_stats_view() {
 
 void App::update_settings_view() {
   update_scale_view();  // refresh the Scale page (independent change-detection)
+  update_about_view();  // ...and About, while it is the page showing
 
   // Backflush needs the drive line: grey the entry when the harness setting is
   // off (the screen itself explains why if they get there another way).
@@ -6175,6 +6187,14 @@ void App::pose_grinder_notice(int weight_g) {
     remote_apply(c);
   }
   open_grinder_notice();
+}
+
+void App::pose_settings_scroll_end() {
+  if (settings_.menu == nullptr) return;
+  lv_obj_t* page = lv_menu_get_cur_main_page(settings_.menu);
+  if (page == nullptr) return;
+  lv_obj_update_layout(page);
+  lv_obj_scroll_to_y(page, LV_COORD_MAX, LV_ANIM_OFF);
 }
 
 void App::milk_poll() {

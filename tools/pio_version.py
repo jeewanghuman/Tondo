@@ -1,5 +1,5 @@
 # Stamp the firmware's git revision into the build as FW_GIT_REV, so the on-screen
-# version (Stats > Info) identifies exactly which build is flashed on a device.
+# version (Settings > Tondo > About) identifies exactly which build is flashed on a device.
 Import("env")  # noqa: F821  (injected by PlatformIO/SCons)
 import subprocess
 

@@ -4,7 +4,7 @@
 #include <mutex>
 
 // In-RAM ring of recent diagnostic log text, so a morning mystery can be
-// diagnosed after the fact (Stats > Info > log viewer, or http://<ip>/log)
+// diagnosed after the fact (Settings > Tondo > About > log viewer, or http://<ip>/log)
 // instead of requiring a serial cable attached at the moment of failure.
 //
 // Lines are stamped at write time: "[HH:MM:SS] " once a plausible wall clock
