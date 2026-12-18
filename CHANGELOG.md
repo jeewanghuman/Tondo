@@ -7,7 +7,7 @@ for someone reading the diff. These notes are also shown ON THE DEVICE, whose
 fonts are ASCII-only: stick to characters `sanitize_notes()` (src/ui/app.cpp)
 maps — plain ASCII plus `— – → … × ' "` — or they render as empty boxes.
 
-## Unreleased
+## v1.6.1
 
 - **Device info moved to Settings > Tondo > About.** Firmware version, Check
   for updates now, uptime, IP address, the diagnostic log and the Micra's
