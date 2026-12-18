@@ -137,44 +137,6 @@ void chart_overlay_cb(lv_event_t* e) {
   }
 }
 
-// One key/value row for the Info table; returns the value label to fill later.
-lv_obj_t* make_info_row(lv_obj_t* parent, const char* key, const lv_font_t* font,
-                        bool compact) {
-  lv_obj_t* row = lv_obj_create(parent);
-  lv_obj_remove_style_all(row);
-  lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_set_width(row, lv_pct(100));
-  lv_obj_set_height(row, LV_SIZE_CONTENT);
-  lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
-  lv_obj_set_flex_align(row, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER,
-                        LV_FLEX_ALIGN_CENTER);
-  lv_obj_set_style_pad_ver(row, ui::dp(compact ? 6 : 10), 0);
-  lv_obj_set_style_border_side(row, LV_BORDER_SIDE_BOTTOM, 0);
-  lv_obj_set_style_border_width(row, 1, 0);
-  lv_obj_set_style_border_color(row, lv_color_hex(ui::theme::rail()), 0);
-
-  lv_obj_t* key_lbl = lv_label_create(row);
-  lv_label_set_text(key_lbl, key);
-  lv_obj_set_style_text_color(key_lbl, lv_color_hex(ui::theme::muted()), 0);
-  lv_obj_set_style_text_font(key_lbl, font, 0);
-
-  lv_obj_t* val = lv_label_create(row);
-  lv_label_set_text(val, "-");
-  lv_obj_set_style_text_color(val, lv_color_hex(ui::theme::text()), 0);
-  lv_obj_set_style_text_font(val, font, 0);
-  return val;
-}
-
-// A section header for the Info table (groups the rows under it).
-void make_info_header(lv_obj_t* parent, const char* text, const lv_font_t* font) {
-  lv_obj_t* h = lv_label_create(parent);
-  lv_label_set_text(h, text);
-  lv_obj_set_style_text_color(h, lv_color_hex(ui::theme::accent()), 0);
-  lv_obj_set_style_text_font(h, font, 0);
-  lv_obj_set_style_pad_top(h, ui::dp(10), 0);  // breathing room above the group
-  lv_obj_set_style_pad_bottom(h, ui::dp(2), 0);
-}
-
 // One headline metric card for the History view: big value over a small
 // caption. Returns the value label; optionally exposes the card (for tap
 // handlers) and the caption label (the Total card's caption changes after a
@@ -474,7 +436,7 @@ void build_round_stats(lv_obj_t* parent, const ScreenProfile& screen, StatsWidge
                         LV_FLEX_ALIGN_CENTER);
   lv_obj_set_style_pad_all(seg_row, ui::dp(5), 0);
   lv_obj_set_style_pad_column(seg_row, ui::dp(4), 0);
-  const char* labels[kStatsCount] = {"Brew", "Steam", "History", "Info"};
+  const char* labels[kStatsCount] = {"Brew", "Steam", "History"};
   for (int i = 0; i < kStatsCount; ++i) {
     out.seg[i] = ui::glass::make_button(seg_row, LV_RADIUS_CIRCLE, ui::glass::Tone::kClear);
     lv_obj_set_flex_grow(out.seg[i], 1);
@@ -671,51 +633,6 @@ void build_round_stats(lv_obj_t* parent, const ScreenProfile& screen, StatsWidge
     lv_obj_add_flag(out.history_guidance, LV_OBJ_FLAG_HIDDEN);
   }
 
-  // --- Info: one tall glass card of key/value rows ---------------------------
-  out.info_box = round_glass_box(parent, ui::dp(130), ui::dp(194), ui::dp(540), ui::dp(424));
-  round_glass_fill(out.info_box, ui::dp(60));
-  lv_obj_set_style_pad_hor(out.info_box, ui::dp(44), 0);
-  lv_obj_set_style_pad_ver(out.info_box, ui::dp(16), 0);
-  lv_obj_set_flex_flow(out.info_box, LV_FLEX_FLOW_COLUMN);
-  lv_obj_add_flag(out.info_box, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_set_scroll_dir(out.info_box, LV_DIR_VER);
-  lv_obj_set_scrollbar_mode(out.info_box, LV_SCROLLBAR_MODE_OFF);
-  const lv_font_t* ifont = ui::font_dp(16);
-  make_info_header(out.info_box, "Tondo", ifont);
-  out.info_val[0] = make_info_row(out.info_box, "Firmware", ifont, true);
-  {
-    lv_obj_t* row = lv_obj_get_parent(out.info_val[0]);
-    out.update_btn = ui::glass::make_button(row, LV_RADIUS_CIRCLE, ui::glass::Tone::kClear);
-    lv_obj_set_style_pad_hor(out.update_btn, ui::dp(14), 0);
-    lv_obj_set_style_pad_ver(out.update_btn, ui::dp(6), 0);
-    lv_obj_t* lbl = lv_label_create(out.update_btn);
-    lv_label_set_text(lbl, "Check");
-    lv_obj_set_style_text_font(lbl, ifont, 0);
-    lv_obj_center(lbl);
-  }
-  out.info_val[1] = make_info_row(out.info_box, LV_SYMBOL_BATTERY_2 " Runtime", ifont, true);
-  out.info_val[2] = make_info_row(out.info_box, "Uptime", ifont, true);
-  out.info_val[3] = make_info_row(out.info_box, "IP address", ifont, true);
-  out.info_val[4] = make_info_row(out.info_box, "NTP synced", ifont, true);
-  {
-    lv_obj_t* val = make_info_row(out.info_box, "Diagnostic log", ifont, true);
-    lv_label_set_text(val, "View " LV_SYMBOL_RIGHT);
-    lv_obj_set_style_text_color(val, lv_color_hex(ui::theme::accent()), 0);
-    out.info_log_btn = lv_obj_get_parent(val);
-    lv_obj_add_flag(out.info_log_btn, LV_OBJ_FLAG_CLICKABLE);
-  }
-  make_info_header(out.info_box, "Micra", ifont);
-  static const char* kMicraKeys[5] = {"Manufacturer", "Model", "Serial", "Firmware",
-                                      "Software"};
-  for (int i = 0; i < 5; ++i)
-    out.info_val[5 + i] = make_info_row(out.info_box, kMicraKeys[i], ifont, true);
-  // Faint white hairlines instead of the theme's rail colour.
-  for (uint32_t i = 0; i < lv_obj_get_child_count(out.info_box); ++i) {
-    lv_obj_t* row = lv_obj_get_child(out.info_box, static_cast<int32_t>(i));
-    lv_obj_set_style_border_color(row, lv_color_hex(0xFFFFFF), 0);
-    lv_obj_set_style_border_opa(row, 30, 0);
-  }
-
   stats_select_section(out, kStatsBrew);
 }
 }  // namespace
@@ -734,7 +651,7 @@ void build_stats_tab(lv_obj_t* parent, const ScreenProfile& screen, StatsWidgets
   lv_obj_set_flex_flow(parent, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_style_pad_row(parent, ui::dp(8), 0);
 
-  // --- Segmented selector: Brew / Boiler / Info ---------------------------
+  // --- Segmented selector: Brew / Boiler / History ---------------------------
   lv_obj_t* seg_row = lv_obj_create(parent);
   lv_obj_remove_style_all(seg_row);
   lv_obj_set_width(seg_row, lv_pct(100));
@@ -742,7 +659,7 @@ void build_stats_tab(lv_obj_t* parent, const ScreenProfile& screen, StatsWidgets
   lv_obj_set_flex_flow(seg_row, LV_FLEX_FLOW_ROW);
   lv_obj_set_style_pad_column(seg_row, ui::dp(6), 0);
 
-  const char* labels[kStatsCount] = {"Brew", "Boiler", "History", "Info"};
+  const char* labels[kStatsCount] = {"Brew", "Boiler", "History"};
   for (int i = 0; i < kStatsCount; ++i) {
     out.seg[i] = ui::make_button(seg_row);
     lv_obj_set_flex_grow(out.seg[i], 1);
@@ -964,71 +881,14 @@ void build_stats_tab(lv_obj_t* parent, const ScreenProfile& screen, StatsWidgets
     lv_obj_add_flag(out.history_guidance, LV_OBJ_FLAG_HIDDEN);
   }
 
-  // --- Info view: a key/value table ------------------------------------------
-  out.info_box = make_box(parent);
-  lv_obj_set_style_pad_row(out.info_box, 0, 0);
-  // Scroll on small screens where the rows don't all fit (e.g. the 2-inch).
-  lv_obj_add_flag(out.info_box, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_set_scroll_dir(out.info_box, LV_DIR_VER);
-  lv_obj_set_scrollbar_mode(out.info_box, LV_SCROLLBAR_MODE_ON);  // always visible
-  lv_obj_set_style_pad_right(out.info_box, ui::dp(6), 0);  // gutter so rows clear the bar
-  lv_obj_set_style_bg_color(out.info_box, lv_color_hex(ui::theme::scrollbar()),
-                            LV_PART_SCROLLBAR);
-  lv_obj_set_style_bg_opa(out.info_box, LV_OPA_COVER, LV_PART_SCROLLBAR);
-  lv_obj_set_style_width(out.info_box, ui::dp(5), LV_PART_SCROLLBAR);
-  lv_obj_set_style_radius(out.info_box, ui::dp(3), LV_PART_SCROLLBAR);
-
-  // Two groups: this remote, then the machine. info_val indices stay aligned with
-  // update_stats_view's vals[] (0 our FW, 1 Runtime, 2 Uptime, 3 IP, 4..8 Micra
-  // DIS fields). The "Tondo" header disambiguates (same rename rationale as
-  // Settings), so the firmware row is just "Firmware".
-  make_info_header(out.info_box, "Tondo", font);
-  out.info_val[0] = make_info_row(out.info_box, "Firmware", font, compact);
-  // The manual update check lives with the firmware version it would change.
-  // App attaches the callback and hides the row when no update source exists.
-  {
-    lv_obj_t* row = lv_obj_get_parent(out.info_val[0]);
-    out.update_btn = ui::make_button(row);
-    lv_obj_set_style_bg_color(out.update_btn, lv_color_hex(ui::theme::card()), 0);
-    lv_obj_set_style_pad_hor(out.update_btn, ui::dp(10), 0);
-    lv_obj_set_style_pad_ver(out.update_btn, ui::dp(6), 0);
-    lv_obj_t* lbl = lv_label_create(out.update_btn);
-    lv_label_set_text(lbl, compact ? "Check" : "Check for updates");
-    lv_obj_set_style_text_color(lbl, lv_color_hex(ui::theme::accent()), 0);
-    lv_obj_set_style_text_font(lbl, font, 0);
-    lv_obj_center(lbl);
-  }
-  out.info_val[1] =
-      make_info_row(out.info_box, LV_SYMBOL_BATTERY_2 " Runtime", font, compact);
-  out.info_val[2] = make_info_row(out.info_box, "Uptime", font, compact);
-  out.info_val[3] = make_info_row(out.info_box, "IP address", font, compact);
-  out.info_val[4] = make_info_row(out.info_box, "NTP synced", font, compact);
-  // Clickable row: opens the log-viewer modal (recent diagnostics, kept in
-  // RAM). App attaches the callback; the value doubles as the affordance.
-  {
-    lv_obj_t* val = make_info_row(out.info_box, "Diagnostic log", font, compact);
-    lv_label_set_text(val, "View " LV_SYMBOL_RIGHT);
-    lv_obj_set_style_text_color(val, lv_color_hex(ui::theme::accent()), 0);
-    out.info_log_btn = lv_obj_get_parent(val);
-    lv_obj_add_flag(out.info_log_btn, LV_OBJ_FLAG_CLICKABLE);
-  }
-
-  make_info_header(out.info_box, "Micra", font);
-  static const char* kMicraKeys[5] = {"Manufacturer", "Model", "Serial", "Firmware",
-                                      "Software"};
-  for (int i = 0; i < 5; ++i)
-    out.info_val[5 + i] = make_info_row(out.info_box, kMicraKeys[i], font, compact);
-
   stats_select_section(out, kStatsBrew);
 }
 
 void stats_select_section(StatsWidgets& w, int section) {
   w.active = section;
   // One content box per kind of section; show exactly the active one.
-  lv_obj_t* boxes[3] = {w.graph_box, w.history_box, w.info_box};
-  lv_obj_t* show = (section == kStatsInfo)      ? w.info_box
-                   : (section == kStatsHistory) ? w.history_box
-                                                : w.graph_box;
+  lv_obj_t* boxes[2] = {w.graph_box, w.history_box};
+  lv_obj_t* show = (section == kStatsHistory) ? w.history_box : w.graph_box;
   for (lv_obj_t* box : boxes) {
     if (box == show) {
       lv_obj_remove_flag(box, LV_OBJ_FLAG_HIDDEN);

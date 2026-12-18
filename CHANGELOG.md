@@ -7,6 +7,12 @@ for someone reading the diff. These notes are also shown ON THE DEVICE, whose
 fonts are ASCII-only: stick to characters `sanitize_notes()` (src/ui/app.cpp)
 maps — plain ASCII plus `— – → … × ' "` — or they render as empty boxes.
 
+## Unreleased
+
+- **Device info moved to Settings > Tondo > About.** Firmware version, Check
+  for updates now, uptime, IP address, the diagnostic log and the Micra's
+  details now live there; Stats keeps Brew, Steam and History.
+
 ## v1.6.0
 
 - **Grind-by-Sync with a Mahlkoenig E64 WS.** Turn on Settings > Tondo >

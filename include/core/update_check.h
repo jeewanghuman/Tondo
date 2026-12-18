@@ -41,7 +41,7 @@ class IUpdateSource {
   virtual bool beta_channel() const = 0;
   virtual void set_beta_channel(bool on) = 0;
 
-  // Manual "Check for updates" (Stats → Info): request a live check. Watch
+  // Manual "Check for updates now" (Settings → Tondo → About): request a live check. Watch
   // checking() and check_seq() (bumped when any check finishes) for the result.
   virtual void request_check() = 0;
   virtual bool checking() const = 0;

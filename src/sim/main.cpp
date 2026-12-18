@@ -83,7 +83,7 @@ bool render(core::IMachine& machine, core::IProvisioner& provisioner,
             bool update_modal = false, core::IUpdateSource* updates = nullptr,
             core::ISettingsBackup* backup = nullptr, int backup_modal = 0,
             int round_sheet = 0, bool ready_alert = false, bool scale_battery = false,
-            int grinder_notice_g = 0) {
+            int grinder_notice_g = 0, bool settings_scrolled = false) {
   std::filesystem::path p(out_path);
   if (p.has_parent_path()) std::filesystem::create_directories(p.parent_path());
 
@@ -149,6 +149,7 @@ bool render(core::IMachine& machine, core::IProvisioner& provisioner,
   // The grinder's knob press, after a brewratio of that many grams (-1: the
   // notice alone).
   if (grinder_notice_g != 0) app.pose_grinder_notice(grinder_notice_g);
+  if (settings_scrolled) app.pose_settings_scroll_end();
   display.render_frame();
   // (The Clock idle screen has no bouncing artwork to check.)
   if (screensaver &&
@@ -199,13 +200,13 @@ int main() {
                bool toast = false, bool join_modal = false, bool screensaver = false,
                bool update_modal = false, int backup_modal = 0, int round_sheet = 0,
                bool ready_alert = false, bool scale_battery = false,
-               int grinder_notice_g = 0) {
+               int grinder_notice_g = 0, bool settings_scrolled = false) {
     return render(machine, provisioner, battery, disp, clock, history, scale,
                   scale_provisioner, brew, network, shots, s, path, tab, sec, modal, theme,
                   stats, clean_lock, shot_id, history_ym, backflush, log_modal,
                   unwired_midshot_ms, toast, join_modal, screensaver, update_modal,
                   &updates, &backup, backup_modal, round_sheet, ready_alert,
-                  scale_battery, grinder_notice_g);
+                  scale_battery, grinder_notice_g, settings_scrolled);
   };
   // A round (3.4C) render posed outside the round block below, for the manual:
   // same fake state as the rectangular twin beside it, without a battery.
@@ -392,7 +393,10 @@ int main() {
     disp.set_use_fahrenheit(true);  // the axis picks round numbers in the user's unit
     ok &= r(rd, "renders/round_stats_f_800x800.png", 2, -1, false, 0, ui::kStatsBrew);
     disp.set_use_fahrenheit(false);
-    ok &= r(rd, "renders/round_stats_info_800x800.png", 2, -1, false, 0, ui::kStatsInfo);
+    ok &= r(rd, "renders/round_device_about_800x800.png", 1, ui::kSectionDeviceAbout);
+    ok &= r(rd, "renders/round_device_about_micra_800x800.png", 1, ui::kSectionDeviceAbout,
+            false, 0, -1, false, -1, 0, false, false, 0, false, false, false, false, 0,
+            0, false, false, 0, true);
     ok &= r(rd, "renders/round_token_modal_800x800.png", 0, -1, true);
     ok &= r(rd, "renders/round_clean_lock_800x800.png", 0, -1, false, 0, -1, true);
     ok &= r(rd, "renders/round_screensaver_800x800.png", 0, -1, false, 0, -1, false, -1,
@@ -698,9 +702,9 @@ int main() {
   // Stats tab (tab 2): graph sections + info.
   ok &= r({320, 240}, "renders/stats_brew_320x240.png", 2, -1, false, 0, ui::kStatsBrew);
   ok &= r({800, 480}, "renders/stats_brew_800x480.png", 2, -1, false, 0, ui::kStatsBrew);
-  ok &= r({320, 240}, "renders/stats_info_320x240.png", 2, -1, false, 0, ui::kStatsInfo);
-  ok &= r({800, 480}, "renders/stats_info_800x480.png", 2, -1, false, 0, ui::kStatsInfo);
-  // Log-viewer modal (Info > Diagnostic log): seed the ring with a plausible
+  ok &= r({320, 240}, "renders/device_about_320x240.png", 1, ui::kSectionDeviceAbout);
+  ok &= r({800, 480}, "renders/device_about_800x480.png", 1, ui::kSectionDeviceAbout);
+  // Log-viewer modal (Tondo > About > Diagnostic log): seed the ring with a plausible
   // boot-and-brew trace so the render shows real content with stamps.
   core::log_ring().set_clock(&clock);
   core::logf("log: ring 64 KB (PSRAM)\n");
@@ -714,11 +718,11 @@ int main() {
   core::logf("Brew: target 36.0g reached in 27.4s -> paddle off\n");
   core::logf("Brew: paddle OFF edge (phase 2)\n");
   core::logf("ShotStore: saved shot 15 (548 samples)\n");
-  ok &= r({800, 480}, "renders/stats_log_800x480.png", 2, -1, false, 0, ui::kStatsInfo,
-          false, -1, 0, false, true);
+  ok &= r({800, 480}, "renders/device_log_800x480.png", 1, ui::kSectionDeviceAbout, false, 0,
+          -1, false, -1, 0, false, true);
   ok &= r({1024, 600}, "renders/stats_brew_1024x600.png", 2, -1, false, 0, ui::kStatsBrew);
   ok &= r({1024, 600}, "renders/stats_boiler_1024x600.png", 2, -1, false, 0, ui::kStatsBoiler);
-  ok &= r({1024, 600}, "renders/stats_info_1024x600.png", 2, -1, false, 0, ui::kStatsInfo);
+  ok &= r({1024, 600}, "renders/device_about_1024x600.png", 1, ui::kSectionDeviceAbout);
 
   // Shot history (Stats > History): metrics + filters + list, the guidance
   // card (no SD), and the full-screen shot-card modal.

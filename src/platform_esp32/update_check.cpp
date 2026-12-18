@@ -220,7 +220,7 @@ UpdateCheck::UpdateCheck(Config& config, Network& network)
 // after DHCP — long before DNS works. The boot check then fired into a half-up
 // network, and its retry storm ran the internal heap down far enough to starve
 // the WiFi driver's RX pool, taking ARP/DNS/ICMP/TCP down with it for ~90s.
-// v0.11.3 fixed this same false positive for the Info page's readout but left
+// v0.11.3 fixed this same false positive for the (then) Info page's readout but left
 // this gate on the old signal; the P4 boards have no discrete RTC, which is the
 // only reason they never showed the bug. A landed SNTP sync is proof that DNS
 // and a UDP round-trip both work.

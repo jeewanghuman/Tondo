@@ -325,7 +325,7 @@ void build_device_display_rows(lv_obj_t* page, const lv_font_t* text_font,
   out.units_switch = lv_switch_create(ru);
   lv_obj_set_size(out.units_switch, btn_size + ui::dp(8), btn_size / 2 + ui::dp(6));
   // (The Performance overlay used to be a row here. It's a developer aid, so
-  // it moved to a long-press on Stats > Info's Firmware row — see App::build.)
+  // it moved to a long-press on Tondo > About's Firmware row — see App::build.)
 }
 
 // Device > Sound (boards with a speaker only): everything the speaker does in
@@ -393,6 +393,7 @@ void build_device_grinder_rows(lv_obj_t* page, const lv_font_t* text_font, int b
   out.grinder_address = value_row("Address");
   out.grinder_status = value_row("Status");
 }
+
 
 // A bare dropdown for a time/date field: tier font on the button AND the popup
 // list (which does not inherit it — same lesson as the timezone dropdown), a
@@ -616,6 +617,37 @@ lv_obj_t* action_row(lv_obj_t* page, const char* label, const char* symbol,
   lv_obj_set_style_text_color(glyph, lv_color_hex(ui::theme::muted()), 0);
   lv_obj_set_style_text_font(glyph, font, 0);
   return cont;
+}
+
+// Device > About: what this remote is running and how it is doing, then the
+// Micra's own Device Information fields (read on connect). App fills every
+// value while the page is showing and wires the two action rows.
+void build_device_about_rows(lv_obj_t* page, const lv_font_t* text_font, int btn_h,
+                             ui::SettingsWidgets& out) {
+  auto value_row = [&](const char* label) {
+    lv_obj_t* r = make_setting_row(page, label, text_font);
+    lv_obj_t* v = lv_label_create(r);
+    lv_obj_set_style_text_color(v, lv_color_hex(ui::theme::muted()), 0);
+    lv_obj_set_style_text_font(v, text_font, 0);
+    lv_label_set_text(v, "-");
+    return v;
+  };
+  section_label(page, "Tondo", text_font);
+  out.about_val[ui::kAboutFirmware] = value_row("Firmware");
+  out.about_fw_row = lv_obj_get_parent(out.about_val[ui::kAboutFirmware]);
+  out.about_update_row =
+      action_row(page, "Check for updates now", LV_SYMBOL_REFRESH, text_font, btn_h);
+  out.about_val[ui::kAboutRuntime] = value_row(LV_SYMBOL_BATTERY_2 " Runtime");
+  out.about_val[ui::kAboutUptime] = value_row("Uptime");
+  out.about_val[ui::kAboutIp] = value_row("IP address");
+  out.about_val[ui::kAboutNtp] = value_row("NTP synced");
+  out.about_log_row = action_row(page, "Diagnostic log", LV_SYMBOL_RIGHT, text_font, btn_h);
+  section_label(page, "Micra", text_font);
+  out.about_val[ui::kAboutMicraMaker] = value_row("Manufacturer");
+  out.about_val[ui::kAboutMicraModel] = value_row("Model");
+  out.about_val[ui::kAboutMicraSerial] = value_row("Serial");
+  out.about_val[ui::kAboutMicraFirmware] = value_row("Firmware");
+  out.about_val[ui::kAboutMicraSoftware] = value_row("Software");
 }
 
 // A root-page navigation entry: a card row "<label>  ›" that drills into `target`.
@@ -897,6 +929,7 @@ void build_settings_tab(lv_obj_t* parent, const ScreenProfile& screen,
   out.device_wifi_page = lv_menu_page_create(menu, "WiFi");
   if (with_backup) out.device_backup_page = lv_menu_page_create(menu, "Backup");
   out.device_grinder_page = lv_menu_page_create(menu, "Grinder");
+  out.device_about_page = lv_menu_page_create(menu, "About");
   page_column(out.micra_bt_page, compact);
   page_column(out.micra_controls_page, compact);
   page_column(out.scale_bt_page, compact);
@@ -909,6 +942,7 @@ void build_settings_tab(lv_obj_t* parent, const ScreenProfile& screen,
   page_column(out.device_wifi_page, compact);
   if (out.device_backup_page != nullptr) page_column(out.device_backup_page, compact);
   page_column(out.device_grinder_page, compact);
+  page_column(out.device_about_page, compact);
 
   // Micra > Bluetooth: connection, and the one preference about it
   lv_obj_t* micra_bt_prefs = nullptr;
@@ -1113,6 +1147,7 @@ void build_settings_tab(lv_obj_t* parent, const ScreenProfile& screen,
   if (out.device_backup_page != nullptr)
     build_device_backup_rows(out.device_backup_page, font, btn_h, out);
   build_device_grinder_rows(out.device_grinder_page, font, btn_size, out);
+  build_device_about_rows(out.device_about_page, font, btn_h, out);
 
   // --- Chooser pages: short nav lists under each root entry -----------------
   out.micra_page = lv_menu_page_create(menu, "Micra");
@@ -1136,6 +1171,7 @@ void build_settings_tab(lv_obj_t* parent, const ScreenProfile& screen,
   root_entry(menu, out.device_page, out.device_grinder_page, "Grinder", font, btn_h);
   if (out.device_backup_page != nullptr)
     root_entry(menu, out.device_page, out.device_backup_page, "Backup", font, btn_h);
+  root_entry(menu, out.device_page, out.device_about_page, "About", font, btn_h);
 
   // --- Root page: Micra / Scale / Device -----------------------------------
   out.root_page = lv_menu_page_create(menu, "Settings");
@@ -1180,6 +1216,7 @@ lv_obj_t* settings_section_page(const SettingsWidgets& w, int section) {
     case kSectionDeviceSound:   return w.device_sound_page;
     case kSectionScaleGraph:    return w.scale_graph_page;
     case kSectionDeviceGrinder: return w.device_grinder_page;
+    case kSectionDeviceAbout:   return w.device_about_page;
     default:                    return w.root_page;
   }
 }

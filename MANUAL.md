@@ -17,8 +17,8 @@ row of three buttons at the bottom switches between **Home**, **Settings** and
 - [Settings → Scale](#settings-scale) — Bluetooth · Shot settings (→ Graph) ·
   Device settings · Per‑scale nuances
 - [Settings → Tondo](#settings-device) — Display · Sound · Time & date · WiFi ·
-  Grinder · Backup · Root page
-- [Stats](#stats-section) — Brew/Steam history · History · Info
+  Grinder · Backup · About · Root page
+- [Stats](#stats-section) — Brew/Steam history · History
 - [Phone page](#phone-page) — tondo.local: Live · History · Trends ·
   Settings · the PIN · Add to Home Screen
 - [Brew‑by‑weight quick reference](#bbw-reference)
@@ -71,15 +71,16 @@ Settings
 │  │               · Auto time (NTP) · Check for updates (Off/Boot/Daily/Hourly)
 │  │                 → notice → Install now · Beta updates
 │  ├─ Grinder     — Grinder link · Use its drink weight · Address · Status
-│  └─ Backup      — On the card · Back up to card · Restore from card
+│  ├─ Backup      — On the card · Back up to card · Restore from card
+│  └─ About       — Firmware (long-press → performance overlay)
+│                   · Check for updates now · Uptime · IP address · NTP synced
+│                   · Diagnostic log (tap → viewer) · Micra details
 └─ Lock display for cleaning  → 30 s touch lock
 
 Stats
 ├─ Brew | Steam — temperature history chart (−/+ time window)
-├─ History — headline stats (tap → reset) · shot list · web address + card space
-│            └─ tap a shot → full-screen shot card (with delete)
-└─ Info — firmware (Check for updates; long-press → performance overlay) · uptime
-          · IP · NTP synced · Diagnostic log (tap → viewer) · Micra details
+└─ History — headline stats (tap → reset) · shot list · web address + card space
+             └─ tap a shot → full-screen shot card (with delete)
 
 Phone page (http://tondo.local, any browser on the same WiFi)
 ├─ Live     — machine state · Standby/Turn on · brew −/+ · steam on/off + level
@@ -551,7 +552,7 @@ machine is already warming up when you arrive.
 ## Settings → Tondo
 
 Short sub‑pages — **Display**, **Sound**, **Time & date**, **WiFi**,
-**Grinder** and **Backup** — so each page fits on the round screen with little to no
+**Grinder**, **Backup** and **About** — so each page fits on the round screen with little to no
 scrolling.
 
 ### Display
@@ -711,7 +712,7 @@ history is always reachable.
   **Install now** installs it right on the device (see below); **Remind me
   later** closes the notice and offers again on the next check; **Skip this
   version** never offers that version again (the next release will). You can
-  also check any time from **Stats → Info → Check** — and if it can't reach
+  also check any time from **Settings → Tondo → About → Check for updates now** — and if it can't reach
   the server it says "Couldn't check" rather than "up to date".
 
   **Installing** — after **Install now**, Tondo restarts into a minimal update
@@ -843,6 +844,47 @@ A few things worth knowing:
 - **Your shots aren't part of this** — they are already on the card, and a
   restore doesn't touch them.
 
+<a id="about"></a>
+
+### About
+
+![About](docs/img/manual/device-about.png)
+
+Device details: Tondo's firmware version + git revision, uptime, IP address,
+**NTP synced** (how long ago the clock last synced over the internet, or
+"not since boot"), then — scroll down — the machine's Device Information
+(manufacturer, model, serial, firmware, software) read over Bluetooth.
+
+- ① **Firmware** — **long‑press the row** to show or hide LVGL's live FPS /
+  CPU readout, a developer aid (a short message confirms which); it stays as
+  you left it across restarts.
+- ② **Check for updates now** — checks the releases site right now (needs
+  WiFi + NTP). It reports back either an update notice or "You're on the
+  latest firmware" — the same check the boot option runs, on demand.
+- ③ **Diagnostic log** — tap it for the recent diagnostic log (the same
+  messages the USB serial console prints), each line stamped with the time
+  (or seconds‑since‑boot before the clock is set). The log lives in RAM:
+  it survives as long as the device stays powered and holds the last
+  64 KB — typically hours of normal operation — so "the paddle did nothing
+  this morning" can be diagnosed after the fact without a serial cable.
+  It does not survive a reboot. The on‑screen viewer shows the newest few
+  KB; with WiFi connected, `http://⟨device IP⟩/log` serves the whole
+  thing as plain text (there's also a **Log** link on the web page's
+  header) — easy to copy into a bug report.
+- **Crash dumps** — if the firmware ever crashes and reboots, it saves a
+  post‑mortem snapshot (a *coredump*) to internal flash first. On the next
+  boot the log notes `crash dump stored`, and with WiFi connected a
+  **Crash dump** link appears in the web page's header (next to **Log**;
+  `http://⟨device IP⟩/coredump` directly also works) that downloads it as a
+  file — attach it to a bug report and the exact cause can be pinpointed.
+  The filename is a fingerprint of the build that *crashed* (dumps survive
+  firmware upgrades, so that isn't always the version currently
+  installed); it matches the `.appsha` files in the release's
+  debug‑symbols archive, which is how the right decoding symbols are
+  found. The dump survives reboots and even firmware
+  upgrades until the next crash overwrites it;
+  `http://⟨device IP⟩/coredump?erase=1` clears it manually.
+
 ### Root page
 
 ![Settings root page](docs/img/manual/settings-root.png)
@@ -927,43 +969,7 @@ action lives directly on the root:
   - **Browse from your phone or computer**: with WiFi connected, open
     `http://tondo.local` — the [phone page](#phone-page). Its History tab
     has the same stats and shot list, plus notes, comparisons and exports.
-    (The numeric address in the footer and on **Stats → Info** works too.)
-
-![Device info](docs/img/manual/stats-info.png)
-
-- **Info** — device details: our firmware version + git revision, uptime,
-  **NTP synced** (how long ago the clock last synced over the internet, or
-  "not since boot"), and the machine's Device Information (manufacturer,
-  model, serial, firmware) read over Bluetooth.
-  - ① **Firmware** — tap **Check** to check the releases site right now (needs
-    WiFi + NTP). It reports back either an update notice or "You're on the
-    latest firmware" — the same check the boot option runs, on demand.
-    **Long‑press the row** to show or hide LVGL's live FPS / CPU readout, a
-    developer aid (a short message confirms which); it stays as you left it
-    across restarts.
-  - ② **Diagnostic log** — tap **View** for the recent diagnostic log (the same
-    messages the USB serial console prints), each line stamped with the time
-    (or seconds‑since‑boot before the clock is set). The log lives in RAM:
-    it survives as long as the device stays powered and holds the last
-    64 KB — typically hours of normal operation — so "the paddle did nothing
-    this morning" can be diagnosed after the fact without a serial cable.
-    It does not survive a reboot. The on‑screen viewer shows the newest few
-    KB; with WiFi connected, `http://⟨device IP⟩/log` serves the whole
-    thing as plain text (there's also a **Log** link on the web page's
-    header) — easy to copy into a bug report.
-  - **Crash dumps** — if the firmware ever crashes and reboots, it saves a
-    post‑mortem snapshot (a *coredump*) to internal flash first. On the next
-    boot the log notes `crash dump stored`, and with WiFi connected a
-    **Crash dump** link appears in the web page's header (next to **Log**;
-    `http://⟨device IP⟩/coredump` directly also works) that downloads it as a
-    file — attach it to a bug report and the exact cause can be pinpointed.
-    The filename is a fingerprint of the build that *crashed* (dumps survive
-    firmware upgrades, so that isn't always the version currently
-    installed); it matches the `.appsha` files in the release's
-    debug‑symbols archive, which is how the right decoding symbols are
-    found. The dump survives reboots and even firmware
-    upgrades until the next crash overwrites it;
-    `http://⟨device IP⟩/coredump?erase=1` clears it manually.
+    (The numeric address in the footer and on **Settings → Tondo → About** works too.)
 
 ---
 
@@ -990,7 +996,7 @@ network: the page comes from Tondo itself.
 - **Another name** — if `tondo.local` doesn't suit (a second Tondo, say),
   change it under **Settings → Phone access** on the page; the new address
   is shown there and on the device. A few older Android phones don't resolve
-  `.local` names: use the numeric address from **Stats → Info** instead.
+  `.local` names: use the numeric address from **Settings → Tondo → About** instead.
 
 <p align="center">
   <img src="docs/img/manual/phone-live.png" width="30%" alt="Live tab">

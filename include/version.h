@@ -1,7 +1,7 @@
 #pragma once
 
 // This remote's own firmware version — the software running on the ESP32, NOT the
-// Micra. Shown in Stats > Info ("Remote FW") so a flashed device is identifiable.
+// Micra. Shown in Settings > Tondo > About (Firmware) so a flashed device is identifiable.
 // Bump kVersion on releases; the build also stamps the git revision (FW_GIT_REV,
 // see tools/pio_version.py) so dev builds are traceable to a commit.
 

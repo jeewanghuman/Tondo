@@ -4,14 +4,14 @@
 
 #include "ui/screen.h"
 
-// Stats tab: a segmented selector (Brew / Boiler / History / Info). Brew &
+// Stats tab: a segmented selector (Brew / Boiler / History). Brew &
 // Boiler show a temperature-over-time chart (Y temperature labels, a bottom
 // time scale, a set-point reference line, greyed no-data spans; tap to cycle
 // the window). History is the shot log: headline metric cards + a filterable
 // list of recorded shots (rows are added by App from core::IShotStore; tapping
-// one opens the shot-card modal). Info shows the machine's device-information
-// fields as a table. ui::App owns it — builds the frame here, switches
-// sections, and feeds the views from IHistory / IShotStore.
+// one opens the shot-card modal). The device info that used to be a fourth
+// section is Settings > Tondo > About now. ui::App owns it — builds the frame
+// here, switches sections, and feeds the views from IHistory / IShotStore.
 
 namespace ui {
 
@@ -19,12 +19,10 @@ enum StatsSection {
   kStatsBrew = 0,
   kStatsBoiler,
   kStatsHistory,
-  kStatsInfo,
   kStatsCount
 };
 
 constexpr int kStatsPoints = 96;   // chart resolution (buckets across the window)
-constexpr int kStatsInfoRows = 10;  // device-info table rows (see kInfoKeys)
 
 struct StatsWidgets {
   lv_obj_t* seg[kStatsCount] = {};
@@ -56,12 +54,6 @@ struct StatsWidgets {
   lv_obj_t* now_caption = nullptr;
   lv_obj_t* window_label = nullptr;
 
-  // Info view: a key/value table (values filled from the device-info service).
-  lv_obj_t* info_box = nullptr;
-  lv_obj_t* info_val[kStatsInfoRows] = {nullptr, nullptr, nullptr, nullptr, nullptr};
-  lv_obj_t* info_log_btn = nullptr;  // "Diagnostic log" row -> App's log modal
-  lv_obj_t* update_btn = nullptr;        // Firmware row "Check for updates"
-
   // History view. Headline metric cards on top (total shots, lifetime / 30-day
   // accuracy), then a filter card (wide tier only) beside the scrollable shot
   // list. App owns the data: it fills the metric labels, adds/clears list rows
@@ -88,7 +80,7 @@ struct StatsWidgets {
 
 void build_stats_tab(lv_obj_t* parent, const ScreenProfile& screen, StatsWidgets& out);
 
-// Show one section: graph (Brew/Boiler), history, or info; highlight its button.
+// Show one section: graph (Brew/Boiler) or history; highlight its button.
 void stats_select_section(StatsWidgets& w, int section);
 
 // Round glass: refresh the chart page's header (latest reading, set point) and

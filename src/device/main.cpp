@@ -167,7 +167,7 @@ void setup() {
   }
 
   // Log ring before the first diagnostic, so the banner onward is replayable
-  // from Stats > Info or http://<ip>/log after the fact.
+  // from Settings > Tondo > About or http://<ip>/log after the fact.
   platform::log_init();
   platform::crash_record::install();  // failed-allocation flight recorder
 

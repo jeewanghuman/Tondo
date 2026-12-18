@@ -30,7 +30,7 @@ constexpr int kBaseYear = 2024;  // system time is "real" once past this (matche
 
 // Set the moment a REAL SNTP sync lands (via the notification callback below);
 // 0 = none this boot. File-scope so the C callback can reach it. Read through
-// Network::ntp_seconds_since_sync() for the Info page's honest NTP readout.
+// Network::ntp_seconds_since_sync() for the About page's honest NTP readout.
 volatile uint32_t s_last_ntp_sync_ms = 0;
 void on_ntp_synced(struct timeval*) { s_last_ntp_sync_ms = millis(); }
 
