@@ -53,6 +53,10 @@ class FakeDisplaySettings : public core::IDisplaySettings {
   void set_milk_sounds(bool on) override { milk_sounds_ = on; }
   bool alert_sounds() const override { return alert_sounds_; }
   void set_alert_sounds(bool on) override { alert_sounds_ = on; }
+  bool grinder_link() const override { return grinder_link_; }
+  void set_grinder_link(bool on) override { grinder_link_ = on; }
+  bool grinder_target() const override { return grinder_target_; }
+  void set_grinder_target(bool on) override { grinder_target_ = on; }
 
  private:
   int brightness_ = 80;
@@ -74,6 +78,8 @@ class FakeDisplaySettings : public core::IDisplaySettings {
   bool shot_sounds_ = true;  // event sounds: on, like the device
   bool milk_sounds_ = true;
   bool alert_sounds_ = true;
+  bool grinder_link_ = false;  // like the device
+  bool grinder_target_ = true;
 };
 
 }  // namespace host

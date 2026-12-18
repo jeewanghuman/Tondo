@@ -40,6 +40,13 @@ class Network;
 //   GET  /api/backup.txt?wifi=&token=   the settings file      [PIN]
 //   POST /api/restore       text= (a backup file) -> replace + restart [PIN]
 //   /manifest.webmanifest + icons: "Add to Home Screen"
+// The grinder link (Settings > Tondo > Grinder; 404 while it is off), the
+// Mahlkoenig E64 WS's Xenia client -- no PIN, browsers refused:
+//   GET  /api/v2/mako             state for Grind-by-Sync (core/grinder.h)
+//   GET  /api/v2/machine          identity
+//   POST /api/v2/brewratio        {"SYNC_BEVERAGE_WEIGHT":g,"SYNC_FILTER":n}
+//                                 -> may set the target weight
+//   POST /api/v2/scripts/execute  {"ID":n} -> the "Grinder ready" notice only
 // PIN: the X-Tondo-Pin header or a pin= field. Five wrong tries lock every
 // PIN-gated route for a minute.
 //
@@ -112,6 +119,11 @@ class WebUi {
   void handle_backup();
   void handle_restore();
   void handle_manifest();
+  bool grinder_request_ok();  // link on, not a browser; answers itself if not
+  void handle_grinder_mako();
+  void handle_grinder_machine();
+  void handle_grinder_ratio();
+  void handle_grinder_execute();
   void send_png(const uint8_t* data, size_t len);
 
   WebServer server_{80};

@@ -294,6 +294,67 @@ the header comment in web_ui.h.
   files were syntax-checked with the installed riscv g++ and the framework's
   flags/ lists instead. CI builds the real image at release.
 
+## Grinder link: E64 WS Grind-by-Sync (2026-12-18)
+
+Tondo stands in for the Xenia espresso machine a Mahlkoenig E64 WS expects
+(GBS Coffee Machines > Enable Xenia, Tondo's IP, port 80), so the grinder
+adjusts its burrs from Tondo's shots. Protocol notes + the measured codes:
+the header of `core/grinder.h`. Phase 0 was run on the owner's grinder
+(2026-12-17) with a laptop fixture before any firmware: it polls
+`GET /api/v2/mako` every 2 s; at a grind it POSTs `/api/v2/brewratio`
+`{"SYNC_BEVERAGE_WEIGHT":36,"SYNC_FILTER":2}`; the knob press after it POSTs
+`/api/v2/scripts/execute` `{"ID":9}`. It learns only from a shot it asked
+for, takes the result from a poll that sees ACTIVE FINISHING (MA_STATUS 4,
+held >= 3 s -- we hold 6), and MA_EXTRACTION_STATUS must stay 1 there:
+2 = user abort ("brew cancelled", skipped), and 3 -> 1 with no 4 strands it
+on "brewing in progress". It skips <= 10 s / > 80 s, and refuses to grind
+unless BG_SENS_TEMP > BG_SET_TEMP - 2 and TANK_LEVEL 1 -- Tondo reports the
+REAL brew temps, so a warm-up (and standby, MA_STATUS 0) holds the grinder
+(owner wants that). References: Skamba/gbs-anywhere (AGPL),
+MaxRink/e64ws-scale-bridge (GPL), ressl/mahlkoenig-e64-ws (MIT) -- facts
+only, no code copied (README credits).
+
+- `core::GrinderLink` (host-tested in the sim) maps ShotPhase to the codes:
+  kBrewing = 3/1 + live time/grams/flow; leaving it for kSettling/kReview =
+  4/1 held kFinishHoldMs; straight to kIdle (under kMinShotMs, scale lost,
+  mode flip) = 4/2 so it never learns from half a shot; otherwise 1/0 (0 if
+  not connected+on). The last time/grams stay readable. Flushes and
+  backflushes aren't phases, so they never reach it. Fed from
+  App::remote_publish (needs the RemoteBridge, i.e. device only).
+- Web routes (web_ui.cpp, the existing server task): 404 while Settings >
+  Tondo > Grinder > Grinder link (`grdlink`, default off) is off. NO PIN (the
+  grinder can't send one), so what they can do is bounded: report, set the
+  target, open a notice. A request carrying Origin / Sec-Fetch-Site is a
+  browser and is refused (gbs-anywhere's guard: a web page on a phone in the
+  LAN can't post as the grinder). `collectHeaders` keeps those two.
+- brewratio -> RemoteCmd kGrinderRatio -> the shot target when `grdtgt`
+  (default on) and 5..120 g; a weight arriving mid-shot is held
+  (`grinder_pending_target_`) until the shot ends -- the auto-stop reads it.
+- execute -> kGrinderReady -> the "Grinder ready" notice (App, modal_):
+  wakes the screen, closes the ready alert and any dial/sheet, holds the saver
+  off, live reason text + Start shot disabled unless `BrewSnapshot::shot_start`
+  is kReady; closes on Not now, a tap outside, a shot in flight, or 2 min.
+  Never over the clean lock / backflush cover; another modal up -> a toast.
+- NEVER A SHOT still holds: the grinder can't start one. Start shot is a
+  TOUCH -> `IBrewController::start_shot()`: Auto shot only (wired relay +
+  scale, so it stops at the weight), not in standby / busy / paddle on / boot
+  before the paddle level is known. It runs the paddle ON-edge body
+  (`begin_shot`, shared). While `soft_shot` the physical paddle is off, so
+  ANY paddle flip stops it, a sustained scale loss opens the line (a paddle
+  shot keeps running there -- the user holds the paddle), and Home's shot pill
+  reads Stop (`stop_shot()`). Host-tested against the real controller.
+- Costs (Memory budget rule): no task, stack or buffer. RemoteLive +36 B
+  (GrinderMako + flag) in the bridge's static snapshot and each copy of it
+  (the web task's live() copies are on its 8 KB stack, as before); the mako
+  JSON is written into WebUi's existing row_ scratch. App: a ~70 B
+  GrinderLink + ~40 B of state; the Grinder settings page = 4 rows of LVGL
+  objects; the notice ~8 objects only while open. Two NVS bools (new keys).
+- Not yet run on hardware with the grinder pointed at Tondo itself (Phase 0
+  used the laptop fixture). Unknown: how long the grinder waits between the
+  knob press and SERVING before it gives up -- the laptop started at once.
+- Phase 2 idea (not built): read the grinder's grind setting after a shot
+  and save it with the shot (needs its owner password).
+
 ## Failed-allocation flight recorder (crash_record.*, 2026-09-12)
 
 Core dumps here hold task stacks only (CONFIG_ESP_COREDUMP_CAPTURE_DRAM is off

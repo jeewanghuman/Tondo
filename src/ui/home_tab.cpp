@@ -1236,23 +1236,26 @@ void update_home(HomeWidgets& w, const core::MachineSnapshot& state,
     if (w.shot_btn != nullptr && w.stop_flash_count <= 0) {
       // (While the stop-early flash runs, it owns the button's look.)
       const bool review = brew.phase == core::ShotPhase::kReview;
-      const bool active = brew.phase == core::ShotPhase::kBrewing ||
-                          brew.phase == core::ShotPhase::kSettling;
+      // A shot Tondo started (the grinder notice's Start shot) has no paddle
+      // up to end it by hand, so the pill is its Stop for as long as it runs.
+      const bool stop = brew.soft_shot;
+      const bool active = !stop && (brew.phase == core::ShotPhase::kBrewing ||
+                                    brew.phase == core::ShotPhase::kSettling);
       // The mode pill: "Auto shot" (paddle edges + weight auto-stop, wired
       // rigs only), "Shot detect" (weight-stream detection), or "Manual".
       const bool armed = brew.mode != core::ShotMode::kManual;
       const char* label = brew.mode == core::ShotMode::kAuto     ? "Auto shot"
                           : brew.mode == core::ShotMode::kDetect ? "Shot detect"
                                                                  : "Manual";
-      ui::set_text(w.shot_btn_label, review ? "Reset" : label);
+      ui::set_text(w.shot_btn_label, stop ? "Stop" : review ? "Reset" : label);
       // State lives in the outline + text: accent = automation armed, warn =
       // Reset, neutral ring = manual/busy (the fill stays card(), see build).
-      const uint32_t ring = review   ? ui::theme::warn()
+      const uint32_t ring = review || stop ? ui::theme::warn()
                             : active ? ui::theme::scrollbar()
                             : armed  ? ui::theme::accent()
                                      : ui::theme::scrollbar();
       ui::set_border_color(w.shot_btn, ring);
-      const uint32_t txt = review   ? ui::theme::warn()
+      const uint32_t txt = review || stop ? ui::theme::warn()
                            : active ? ui::theme::muted()
                            : armed  ? ui::theme::accent()
                                     : ui::theme::text();

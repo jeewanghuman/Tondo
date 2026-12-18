@@ -18,13 +18,17 @@
 //
 // NEVER A SHOT. No command starts the group, a flush or a backflush: the
 // machine must only run with someone standing at it. A shot can't be started
-// from here by construction, because there is no command kind for it.
+// from here by construction, because there is no command kind for it. The
+// grinder link (core/grinder.h) adds two kinds, neither of which runs the
+// pump: kGrinderRatio may set the target weight, and kGrinderReady opens a
+// notice whose Start shot button is a touch at the machine.
 
 #include <cstdint>
 #include <mutex>
 #include <string>
 
 #include "core/brew.h"
+#include "core/grinder.h"
 #include "core/machine.h"
 #include "core/shot_store.h"
 
@@ -66,12 +70,15 @@ enum class RemoteCmdKind : uint8_t {
   kCheckUpdate,   // run a live update check
   kInstall,       // install the update the last check found
   kReboot,        // restart, after the phone restored settings into NVS
+  kGrinderRatio,  // the grinder's brewratio: value = drink g, aux = basket
+  kGrinderReady,  // the grinder's knob press: show the "Grinder ready" notice
 };
 
 struct RemoteCmd {
   RemoteCmdKind kind = RemoteCmdKind::kPower;
   RemoteSetting setting = RemoteSetting::kBrightness;
   float value = 0;
+  int aux = 0;
 };
 
 // Everything the Live and Settings pages show. Flat and copyable.
@@ -105,6 +112,9 @@ struct RemoteLive {
   bool can_dim = false, has_sound = false;
   // Current value of every RemoteSetting, by index.
   float settings[kRemoteSettingCount] = {};
+  // Grinder link: off = its routes answer 404.
+  bool grinder_enabled = false;
+  GrinderMako grinder;
 };
 
 class RemoteBridge {
@@ -129,6 +139,12 @@ class RemoteBridge {
   int shot_samples(int from, ShotSample* out, int max, uint32_t* shot_id,
                    int* total) const;
   bool post(const RemoteCmd& c);  // false when the queue is full
+  // The grinder fetched /api/v2/mako. The UI reads the count to show whether
+  // a grinder is talking to it (it changes every 2 s while one is).
+  void grinder_polled();
+
+  // Either side.
+  uint32_t grinder_polls() const;
 
  private:
   mutable std::mutex mutex_;
@@ -139,6 +155,7 @@ class RemoteBridge {
   ShotSample samples_[kShotCap];
   RemoteCmd queue_[kQueueDepth];
   int q_head_ = 0, q_len_ = 0;
+  uint32_t grinder_polls_ = 0;
 };
 
 // JSON string body for `in` (no surrounding quotes): escapes quotes,

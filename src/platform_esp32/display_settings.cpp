@@ -113,6 +113,10 @@ bool DisplaySettings::milk_sounds() const { return config_.milk_sounds(); }
 void DisplaySettings::set_milk_sounds(bool on) { config_.set_milk_sounds(on); }
 bool DisplaySettings::alert_sounds() const { return config_.alert_sounds(); }
 void DisplaySettings::set_alert_sounds(bool on) { config_.set_alert_sounds(on); }
+bool DisplaySettings::grinder_link() const { return config_.grinder_link(); }
+void DisplaySettings::set_grinder_link(bool on) { config_.set_grinder_link(on); }
+bool DisplaySettings::grinder_target() const { return config_.grinder_target(); }
+void DisplaySettings::set_grinder_target(bool on) { config_.set_grinder_target(on); }
 
 void DisplaySettings::set_ready_chime_volume(int percent) {
   config_.set_ready_chime_volume(percent);

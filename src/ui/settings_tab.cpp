@@ -370,6 +370,30 @@ void build_device_sound_rows(lv_obj_t* page, const lv_font_t* text_font,
   out.alert_sounds_switch = event_switch("Alerts");
 }
 
+// Device > Grinder: the Mahlkoenig E64 WS's Grind-by-Sync link
+// (core/grinder.h). App fills the address + status and wires the switches.
+void build_device_grinder_rows(lv_obj_t* page, const lv_font_t* text_font, int btn_size,
+                               ui::SettingsWidgets& out) {
+  auto grinder_switch = [&](const char* label) {
+    lv_obj_t* r = make_setting_row(page, label, text_font);
+    lv_obj_t* sw = lv_switch_create(r);
+    lv_obj_set_size(sw, btn_size + ui::dp(8), btn_size / 2 + ui::dp(6));
+    return sw;
+  };
+  out.grinder_switch = grinder_switch("Grinder link");
+  out.grinder_target_switch = grinder_switch("Use its drink weight");
+  auto value_row = [&](const char* label) {
+    lv_obj_t* r = make_setting_row(page, label, text_font);
+    lv_obj_t* v = lv_label_create(r);
+    lv_obj_set_style_text_color(v, lv_color_hex(ui::theme::muted()), 0);
+    lv_obj_set_style_text_font(v, text_font, 0);
+    lv_label_set_text(v, "");
+    return v;
+  };
+  out.grinder_address = value_row("Address");
+  out.grinder_status = value_row("Status");
+}
+
 // A bare dropdown for a time/date field: tier font on the button AND the popup
 // list (which does not inherit it — same lesson as the timezone dropdown), a
 // bounded list height so long option sets (minutes, years) stay scrollable.
@@ -872,6 +896,7 @@ void build_settings_tab(lv_obj_t* parent, const ScreenProfile& screen,
   out.device_time_page = lv_menu_page_create(menu, "Time & date");
   out.device_wifi_page = lv_menu_page_create(menu, "WiFi");
   if (with_backup) out.device_backup_page = lv_menu_page_create(menu, "Backup");
+  out.device_grinder_page = lv_menu_page_create(menu, "Grinder");
   page_column(out.micra_bt_page, compact);
   page_column(out.micra_controls_page, compact);
   page_column(out.scale_bt_page, compact);
@@ -883,6 +908,7 @@ void build_settings_tab(lv_obj_t* parent, const ScreenProfile& screen,
   page_column(out.device_time_page, compact);
   page_column(out.device_wifi_page, compact);
   if (out.device_backup_page != nullptr) page_column(out.device_backup_page, compact);
+  page_column(out.device_grinder_page, compact);
 
   // Micra > Bluetooth: connection, and the one preference about it
   lv_obj_t* micra_bt_prefs = nullptr;
@@ -1086,6 +1112,7 @@ void build_settings_tab(lv_obj_t* parent, const ScreenProfile& screen,
   build_device_wifi_rows(out.device_wifi_page, font, btn_size, out);
   if (out.device_backup_page != nullptr)
     build_device_backup_rows(out.device_backup_page, font, btn_h, out);
+  build_device_grinder_rows(out.device_grinder_page, font, btn_size, out);
 
   // --- Chooser pages: short nav lists under each root entry -----------------
   out.micra_page = lv_menu_page_create(menu, "Micra");
@@ -1106,6 +1133,7 @@ void build_settings_tab(lv_obj_t* parent, const ScreenProfile& screen,
     root_entry(menu, out.device_page, out.device_sound_page, "Sound", font, btn_h);
   root_entry(menu, out.device_page, out.device_time_page, "Time & date", font, btn_h);
   root_entry(menu, out.device_page, out.device_wifi_page, "WiFi", font, btn_h);
+  root_entry(menu, out.device_page, out.device_grinder_page, "Grinder", font, btn_h);
   if (out.device_backup_page != nullptr)
     root_entry(menu, out.device_page, out.device_backup_page, "Backup", font, btn_h);
 
@@ -1151,6 +1179,7 @@ lv_obj_t* settings_section_page(const SettingsWidgets& w, int section) {
     case kSectionDeviceBackup:  return w.device_backup_page;
     case kSectionDeviceSound:   return w.device_sound_page;
     case kSectionScaleGraph:    return w.scale_graph_page;
+    case kSectionDeviceGrinder: return w.device_grinder_page;
     default:                    return w.root_page;
   }
 }

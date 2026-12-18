@@ -210,6 +210,17 @@ void WebUi::begin(TokenSetup& setup, core::IShotStore& shots, core::IClock& cloc
   server_.on("/api/backup.txt", HTTP_GET, [this]() { handle_backup(); });
   server_.on("/api/restore", HTTP_POST, [this]() { handle_restore(); });
   server_.on("/manifest.webmanifest", HTTP_GET, [this]() { handle_manifest(); });
+  // The grinder link: the Mahlkoenig E64 WS's Xenia client (core/grinder.h).
+  server_.on("/api/v2/mako", HTTP_GET, [this]() { handle_grinder_mako(); });
+  server_.on("/api/v2/machine", HTTP_GET, [this]() { handle_grinder_machine(); });
+  server_.on("/api/v2/brewratio", HTTP_POST, [this]() { handle_grinder_ratio(); });
+  server_.on("/api/v2/scripts/execute", HTTP_POST, [this]() { handle_grinder_execute(); });
+  {
+    // The only request headers WebServer keeps are the ones named here: the
+    // grinder routes' browser check reads these two.
+    static const char* kGrinderHeaders[] = {"Origin", "Sec-Fetch-Site"};
+    server_.collectHeaders(kGrinderHeaders, 2);
+  }
   server_.on("/icon-192.png", HTTP_GET, [this]() { send_png(kIcon192, kIcon192Len); });
   server_.on("/icon-512.png", HTTP_GET, [this]() { send_png(kIcon512, kIcon512Len); });
   server_.on("/apple-touch-icon.png", HTTP_GET,
@@ -575,6 +586,74 @@ bool WebUi::authorized() {
   }
   send_json(403, "{\"error\":\"Wrong PIN\"}");
   return false;
+}
+
+// --- grinder link ---------------------------------------------------------------
+// The E64 WS polls these as a Xenia would (core/grinder.h). No PIN: the
+// grinder has no way to send one. What they can do is bounded instead: report
+// state, set the target weight (if the owner allows it) and open a notice --
+// never run the pump. A web page can't drive them from a phone's browser
+// either: browsers mark their requests with Origin / Sec-Fetch-Site, the
+// grinder sends neither, so a request carrying one is refused (the same
+// guard Skamba/gbs-anywhere uses).
+bool WebUi::grinder_request_ok() {
+  if (remote_ == nullptr || !remote_->live().grinder_enabled) {
+    server_.send(404, "text/plain", "not found");
+    return false;
+  }
+  if (server_.hasHeader("Origin") || server_.hasHeader("Sec-Fetch-Site")) {
+    send_json(403, "{\"error\":\"not from a browser\"}");
+    return false;
+  }
+  return true;
+}
+
+void WebUi::handle_grinder_mako() {
+  if (!grinder_request_ok()) return;
+  remote_->grinder_polled();
+  const core::RemoteLive l = remote_->live();
+  if (core::grinder_mako_json(l.grinder, row_, sizeof(row_)) == 0) {
+    send_json(500, "{}");
+    return;
+  }
+  send_json(200, row_);
+}
+
+void WebUi::handle_grinder_machine() {
+  if (!grinder_request_ok()) return;
+  core::grinder_machine_json(row_, sizeof(row_));
+  send_json(200, row_);
+}
+
+void WebUi::handle_grinder_ratio() {
+  if (!grinder_request_ok()) return;
+  const String body = server_.arg("plain");
+  long w = 0, f = 0;
+  if (!core::grinder_json_int(body.c_str(), "SYNC_BEVERAGE_WEIGHT", &w)) {
+    send_json(400, "{\"error\":\"no SYNC_BEVERAGE_WEIGHT\"}");
+    return;
+  }
+  core::grinder_json_int(body.c_str(), "SYNC_FILTER", &f);
+  core::RemoteCmd c;
+  c.kind = core::RemoteCmdKind::kGrinderRatio;
+  c.value = static_cast<float>(w);
+  c.aux = static_cast<int>(f);
+  remote_->post(c);  // a full queue drops it; the grinder sends it every grind
+  core::grinder_ratio_json(static_cast<int>(w), static_cast<int>(f), row_, sizeof(row_));
+  send_json(200, row_);
+}
+
+void WebUi::handle_grinder_execute() {
+  if (!grinder_request_ok()) return;
+  const String body = server_.arg("plain");
+  long id = 0;
+  core::grinder_json_int(body.c_str(), "ID", &id);
+  core::RemoteCmd c;
+  c.kind = core::RemoteCmdKind::kGrinderReady;
+  c.value = static_cast<float>(id);
+  remote_->post(c);
+  std::snprintf(row_, sizeof(row_), "{\"ok\":true,\"ID\":%ld}", id);
+  send_json(200, row_);
 }
 
 void WebUi::handle_pin() {

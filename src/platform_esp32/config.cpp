@@ -55,6 +55,8 @@ constexpr char kMilkMlKeyPrefix[] = "milkml";
 constexpr char kShotSoundsKey[] = "sndshot";    // event-sound switches (bools,
 constexpr char kMilkSoundsKey[] = "sndmilk";    // default on)
 constexpr char kAlertSoundsKey[] = "sndalert";
+constexpr char kGrinderLinkKey[] = "grdlink";   // grinder link (bools): off,
+constexpr char kGrinderTargetKey[] = "grdtgt";  // and its weight as target: on
 // Out of the box: loud enough to carry, quiet enough that the first warm-up
 // after a flash doesn't startle anyone. 80 on the perceptual scale is the same
 // loudness the old linear 50 % produced (see migrate_chime_volume).
@@ -773,6 +775,10 @@ bool Config::milk_sounds() const { return read_bool(kMilkSoundsKey, true); }
 void Config::set_milk_sounds(bool on) { write_bool(kMilkSoundsKey, on); }
 bool Config::alert_sounds() const { return read_bool(kAlertSoundsKey, true); }
 void Config::set_alert_sounds(bool on) { write_bool(kAlertSoundsKey, on); }
+bool Config::grinder_link() const { return read_bool(kGrinderLinkKey, false); }
+void Config::set_grinder_link(bool on) { write_bool(kGrinderLinkKey, on); }
+bool Config::grinder_target() const { return read_bool(kGrinderTargetKey, true); }
+void Config::set_grinder_target(bool on) { write_bool(kGrinderTargetKey, on); }
 
 int Config::milk_drink() const { return read_int(kMilkDrinkKey, -1); }
 void Config::set_milk_drink(int index) { write_int(kMilkDrinkKey, index); }

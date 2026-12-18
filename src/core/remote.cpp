@@ -97,6 +97,16 @@ bool RemoteBridge::post(const RemoteCmd& c) {
   return true;
 }
 
+void RemoteBridge::grinder_polled() {
+  std::lock_guard<std::mutex> lk(mutex_);
+  ++grinder_polls_;
+}
+
+uint32_t RemoteBridge::grinder_polls() const {
+  std::lock_guard<std::mutex> lk(mutex_);
+  return grinder_polls_;
+}
+
 size_t json_escape(const char* in, char* out, size_t n) {
   if (n == 0) return 0;
   size_t w = 0;

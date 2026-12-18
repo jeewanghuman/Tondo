@@ -76,6 +76,20 @@ inline uint32_t flush_run_ms(int flush_s) {
   return static_cast<uint32_t>(flush_s > 0 ? flush_s : kManualFlushDefaultS) * 1000u;
 }
 
+// Why a shot can or can't be started from the screen right now
+// (IBrewController::start_shot, BrewSnapshot::shot_start). The Grinder notice's
+// Start shot button is the only caller: a TOUCH on the glass, with someone at
+// the machine -- never the network (see core/remote.h, "NEVER A SHOT").
+enum class ShotStart : uint8_t {
+  kReady,     // it can start (start_shot: it has started)
+  kNoRelay,   // no drive line: paddle hardware + the "Wired paddle" setting
+  kNotAuto,   // the shot pill isn't on Auto shot: only Auto stops on its own
+  kNoScale,   // Auto shot needs the scale connected, to stop at the target
+  kStandby,   // the machine is in standby (a closed line would only wake it)
+  kBusy,      // a shot, flush or cleaning cycle is running
+  kPaddleOn,  // the physical paddle is on: the line is already the user's
+};
+
 // Where the shot machinery is in its lifecycle (BrewSnapshot::phase).
 enum class ShotPhase : uint8_t {
   kIdle,      // ready — the next paddle ON edge / detection starts a shot
@@ -146,6 +160,11 @@ struct BrewSnapshot {
   uint32_t backflush_phase_ms;  // ms left in the current on/off phase
   bool  backflush_done;   // the last sequence ran to completion (cleared when
                           // the next one starts, or on cancel)
+
+  // --- Started from the screen (start_shot) --------------------------------
+  ShotStart shot_start;   // whether start_shot() would start one right now
+  bool  soft_shot;        // the running shot was started by start_shot(): the
+                          // physical paddle is off, so the UI offers Stop
 };
 
 // True when the ESP-side shot timer is the authoritative shot-time source:
@@ -228,6 +247,18 @@ class IBrewController {
 
   // Stop a running backflush and open the line. Safe to call when idle.
   virtual void cancel_backflush() = 0;
+
+  // Start an Auto shot as if the paddle had been switched on: close the drive
+  // line, tare/baseline, time it, stop at the target. For the Grinder notice's
+  // Start shot button -- a touch on the glass, never the network. Returns
+  // kReady when the shot started, otherwise why not (nothing changes). While
+  // it runs, ANY physical paddle flip stops it (the human outranks it), and so
+  // does a scale that stays dark (it can't stop at the target blind).
+  virtual ShotStart start_shot() = 0;
+
+  // End the running wired shot now, as a paddle cut would (Home's Stop during
+  // a start_shot() shot). No-op unless a wired shot is brewing on the line.
+  virtual void stop_shot() = 0;
 
   // The scale is lent to something that isn't a shot: the Milk sheet, with a
   // pitcher filling on the scale under the group. While borrowed, the weight

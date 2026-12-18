@@ -45,7 +45,25 @@ class FakeBrewController : public core::IBrewController {
         .backflush_cycle = bf_active_ ? bf_cycle_ : 0,
         .backflush_phase_ms = bf_phase_ms_,
         .backflush_done = bf_done_,
+        .shot_start = start_check(relay, eff),
+        .soft_shot = soft_ && phase_ == core::ShotPhase::kBrewing,
     };
+  }
+  core::ShotStart start_shot() override {
+    const bool relay = paddle_hw_ && wired_;
+    const core::ShotStart why = start_check(
+        relay, (mode_ == core::ShotMode::kAuto && !relay) ? core::ShotMode::kDetect : mode_);
+    if (why != core::ShotStart::kReady) return why;
+    phase_ = core::ShotPhase::kBrewing;
+    brewing_ = true;
+    soft_ = true;
+    return why;
+  }
+  void stop_shot() override {
+    if (phase_ != core::ShotPhase::kBrewing) return;
+    phase_ = core::ShotPhase::kReview;
+    brewing_ = false;
+    soft_ = false;
   }
   void set_target_weight_g(float grams) override { target_g_ = grams; }
   void set_shot_mode(core::ShotMode mode) override { mode_ = mode; }
@@ -89,6 +107,7 @@ class FakeBrewController : public core::IBrewController {
     bf_phase_ms_ = phase_ms;
   }
   void set_backflush_done(bool done) { bf_done_ = done; }
+  void set_soft_shot(bool s) { soft_ = s; }  // pose a shot started from the screen
 
  private:
   bool paddle_hw_ = true;  // board has the paddle harness (wired-capable)
@@ -114,6 +133,18 @@ class FakeBrewController : public core::IBrewController {
   int bf_cycle_ = 0;
   uint32_t bf_phase_ms_ = 0;
   bool bf_done_ = false;
+  bool soft_ = false;
+
+  // The real controller's gate, minus what the fake doesn't model (standby,
+  // the paddle's level, the scale link).
+  core::ShotStart start_check(bool relay, core::ShotMode eff) const {
+    if (!relay) return core::ShotStart::kNoRelay;
+    if (eff != core::ShotMode::kAuto) return core::ShotStart::kNotAuto;
+    if (manual_flush_ || bf_active_ || phase_ == core::ShotPhase::kBrewing ||
+        phase_ == core::ShotPhase::kSettling)
+      return core::ShotStart::kBusy;
+    return core::ShotStart::kReady;
+  }
 };
 
 }  // namespace host

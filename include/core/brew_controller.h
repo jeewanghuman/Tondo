@@ -74,6 +74,8 @@ class BrewController : public IBrewController {
   bool start_backflush() override;
   void cancel_backflush() override;
   void set_scale_borrowed(bool borrowed) override;
+  ShotStart start_shot() override;
+  void stop_shot() override;
 
  private:
   // end_ms = when brewing ACTUALLY ceased, which is not always now: the unwired
@@ -110,6 +112,10 @@ class BrewController : public IBrewController {
   // and boot safety either way).
   int sense_paddle_edge(uint32_t now_ms);
   void cancel_shot();                  // any phase -> kIdle, line opened, timer cleared
+  // Close the line and start the shot timer (+ the Auto shot's tare/baseline
+  // from kIdle): the paddle ON edge's work, shared with start_shot().
+  void begin_shot(uint32_t now_ms);
+  ShotStart shot_start_check() const;  // start_shot()'s gate (also in snapshot)
 
   IPaddle& paddle_;
   IScale& scale_;
@@ -140,6 +146,8 @@ class BrewController : public IBrewController {
   bool sense_candidate_ = false;  // raw level being debounced toward acceptance
   uint8_t sense_stable_ = 0;      // consecutive polls the candidate has held
   bool driving_ = false;      // we currently hold the line closed
+  bool soft_shot_ = false;    // the kBrewing shot came from start_shot(), not the
+                              // paddle (cleared whenever the phase leaves kBrewing)
   bool auto_stopped_ = false; // this shot was ended by the target (not the paddle)
   float target_g_ = 36.0f;
   // Drip/lag compensation: the shot is stopped overshoot_g_ EARLY, and each

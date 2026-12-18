@@ -133,6 +133,15 @@ class IDisplaySettings {
   virtual void set_milk_sounds(bool on) = 0;
   virtual bool alert_sounds() const = 0;
   virtual void set_alert_sounds(bool on) = 0;
+
+  // The grinder link (core/grinder.h): answer a Mahlkoenig E64 WS as its
+  // Grind-by-Sync machine. Default off: the routes answer 404 until the owner
+  // turns it on. grinder_target: let the grinder's drink weight set the shot
+  // target (default on). Persisted.
+  virtual bool grinder_link() const = 0;
+  virtual void set_grinder_link(bool on) = 0;
+  virtual bool grinder_target() const = 0;
+  virtual void set_grinder_target(bool on) = 0;
 };
 
 }  // namespace core
