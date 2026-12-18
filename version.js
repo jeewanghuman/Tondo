@@ -1,1 +1,1 @@
-window.TONDO_VERSION = "v1.6.0";
+window.TONDO_VERSION = "v1.6.1";

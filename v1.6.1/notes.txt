@@ -1,0 +1,5 @@
+
+- **Device info moved to Settings > Tondo > About.** Firmware version, Check
+  for updates now, uptime, IP address, the diagnostic log and the Micra's
+  details now live there; Stats keeps Brew, Steam and History.
+
